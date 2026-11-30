@@ -10,6 +10,9 @@ import com.javarush.quest.service.UserService;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 
+/**
+ * Handles new user registration requests and automatically logs in newly created users.
+ */
 @Servlet(Url.SIGNUP)
 @RequiredArgsConstructor
 public class SignupServlet extends BaseServlet {

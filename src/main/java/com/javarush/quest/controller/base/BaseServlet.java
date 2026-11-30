@@ -19,9 +19,19 @@ import java.util.stream.Collectors;
 
 import static com.javarush.quest.exception.ErrorMessage.*;
 
+/**
+ * Provides a template method foundation for application servlets, handling view rendering
+ * and HTTP redirects.
+ */
 public abstract class BaseServlet extends HttpServlet {
     private final View defaultView;
 
+    /**
+     * Initializes the servlet and derives its default JSP view name from the class-level
+     * {@link Servlet} annotation.
+     *
+     * @throws IllegalStateException if the subclass is not annotated with {@link Servlet}
+     */
     protected BaseServlet() {
         Servlet annotation = getClass().getAnnotation(Servlet.class);
 
@@ -42,14 +52,39 @@ public abstract class BaseServlet extends HttpServlet {
         return name.isBlank() ? Page.HOME : name;
     }
 
+    /**
+     * Handles HTTP GET requests and returns a {@link Response} describing the view to render
+     * or URL to redirect to. Defaults to rendering the servlet's default view.
+     *
+     * @param request the incoming HTTP servlet request
+     * @return a {@link Response} instructing how to complete the request
+     */
     protected Response handleGet(HttpServletRequest request) {
         return Response.view();
     }
 
+    /**
+     * Handles HTTP POST requests and returns a {@link Redirect} response.
+     * Defaults to throwing {@link MethodNotAllowedException} unless overridden by subclasses.
+     *
+     * @param request the incoming HTTP servlet request
+     * @return a {@link Redirect} specifying the post-submission target URL
+     * @throws MethodNotAllowedException if HTTP POST is not supported by this servlet
+     */
     protected Redirect handlePost(HttpServletRequest request) {
         throw new MethodNotAllowedException(POST_UNSUPPORTED + getClass().getName());
     }
 
+    /**
+     * Processes HTTP GET requests by delegating to {@link #handleGet(HttpServletRequest)}
+     * and dispatching the resulting response.
+     *
+     * @param request  the incoming HTTP servlet request
+     * @param response the outgoing HTTP servlet response
+     * @throws ServletException     if forwarding to a JSP view fails
+     * @throws IOException          if an I/O error occurs during view forwarding or redirection
+     * @throws NullPointerException if {@link #handleGet(HttpServletRequest)} returns {@code null}
+     */
     @Override
     protected final void doGet(HttpServletRequest request,
                                HttpServletResponse response
@@ -61,6 +96,15 @@ public abstract class BaseServlet extends HttpServlet {
         }
     }
 
+    /**
+     * Processes HTTP POST requests by delegating to {@link #handlePost(HttpServletRequest)}
+     * and sending the resulting redirect.
+     *
+     * @param request  the incoming HTTP servlet request
+     * @param response the outgoing HTTP servlet response
+     * @throws IOException          if an I/O error occurs while sending the redirect
+     * @throws NullPointerException if {@link #handlePost(HttpServletRequest)} returns {@code null}
+     */
     @Override
     protected final void doPost(HttpServletRequest request,
                                 HttpServletResponse response

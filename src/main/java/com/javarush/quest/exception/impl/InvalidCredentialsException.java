@@ -6,6 +6,9 @@ import java.net.HttpURLConnection;
 
 import static com.javarush.quest.exception.ErrorMessage.*;
 
+/**
+ * Thrown when user authentication fails due to an unrecognized login or password.
+ */
 public class InvalidCredentialsException extends AppException {
 
     public InvalidCredentialsException(String message) {

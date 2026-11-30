@@ -2,9 +2,16 @@ package com.javarush.quest.config.constant;
 
 import lombok.experimental.UtilityClass;
 
+/**
+ * Centralizes application-wide constants for request/session attributes, URL routes,
+ * and JSP view names.
+ */
 @UtilityClass
 public class Schema {
 
+    /**
+     * Defines attribute keys used in HTTP requests, sessions, and JSP templates.
+     */
     @UtilityClass
     public class Key {
         public final String ERROR_MESSAGE = "errorMessage";
@@ -18,6 +25,9 @@ public class Schema {
         public final String USER_STATS    = "userStats";
     }
 
+    /**
+     * Defines servlet URL mappings and route paths.
+     */
     @UtilityClass
     public class Url {
         public final String ROOT     = "";
@@ -32,12 +42,15 @@ public class Schema {
         public final String QUEST    = "/quest";
     }
 
+    /**
+     * Defines JSP template names and path formatting patterns.
+     */
     @UtilityClass
     public class Page {
-        public final String FORMAT  = "/WEB-INF/%s.jsp";
+        public final String FORMAT = "/WEB-INF/%s.jsp";
 
-        public final String ERROR   = "error";
-        public final String HOME    = "home";
-        public final String LOGIN   = "login";
+        public final String ERROR  = "error";
+        public final String HOME   = "home";
+        public final String LOGIN  = "login";
     }
 }

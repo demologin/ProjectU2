@@ -9,6 +9,9 @@ import lombok.RequiredArgsConstructor;
 
 import java.util.Collection;
 
+/**
+ * Manages quest retrieval and persistence along with associated scenes.
+ */
 @Component
 @RequiredArgsConstructor
 public class QuestService {

@@ -20,10 +20,24 @@ import java.util.stream.Stream;
 
 import static com.javarush.quest.exception.ErrorMessage.*;
 
+/**
+ * Lightweight dependency injection container that scans packages and manages singleton component
+ * instances.
+ */
 public class ApplicationContext {
     @Getter
     private final Map<Class<?>, Object> beans = new ConcurrentHashMap<>();
 
+    /**
+     * Retrieves an existing singleton bean of the specified type or instantiates it recursively
+     * with its dependencies.
+     *
+     * @param <T>  the type of the requested bean
+     * @param type the class object representing the bean type
+     * @return the singleton instance of the requested bean
+     * @throws RuntimeException if the bean cannot be instantiated due to reflection errors or
+     * missing constructors
+     */
     @SuppressWarnings("unchecked")
     public <T> T getBean(Class<T> type) {
         if (beans.containsKey(type)) return (T) beans.get(type);
@@ -41,6 +55,13 @@ public class ApplicationContext {
         }
     }
 
+    /**
+     * Scans the package of the specified root class and initializes all discovered
+     * {@link Component} classes.
+     *
+     * @param rootClass the class whose package defines the base scan path
+     * @throws RuntimeException if the package cannot be located or scanned
+     */
     public void scanFrom(Class<?> rootClass) {
         String basePackage = rootClass.getPackageName();
         Path rootPath = resolveRootPath(rootClass, basePackage);

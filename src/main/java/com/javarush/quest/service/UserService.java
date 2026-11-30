@@ -8,6 +8,9 @@ import lombok.RequiredArgsConstructor;
 
 import static com.javarush.quest.exception.ErrorMessage.*;
 
+/**
+ * Provides business operations for user authentication and registration.
+ */
 @Component
 @RequiredArgsConstructor
 public class UserService {

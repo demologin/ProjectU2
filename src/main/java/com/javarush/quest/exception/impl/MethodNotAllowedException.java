@@ -6,6 +6,9 @@ import java.net.HttpURLConnection;
 
 import static com.javarush.quest.exception.ErrorMessage.*;
 
+/**
+ * Thrown when an HTTP request uses a method not supported by the target servlet.
+ */
 public class MethodNotAllowedException extends AppException {
 
     public MethodNotAllowedException(String message) {

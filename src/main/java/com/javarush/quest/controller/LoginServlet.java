@@ -11,6 +11,9 @@ import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
+/**
+ * Handles user login submissions and establishes an authenticated HTTP session.
+ */
 @Slf4j
 @Servlet(Url.LOGIN)
 @RequiredArgsConstructor

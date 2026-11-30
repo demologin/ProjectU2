@@ -15,6 +15,10 @@ import java.net.HttpURLConnection;
 
 import static com.javarush.quest.exception.ErrorMessage.*;
 
+/**
+ * Intercepts uncaught exceptions during HTTP request processing and forwards users to appropriate
+ * error or login pages.
+ */
 @Slf4j
 @Priority(1)
 @WebFilter(Url.WILDCARD)

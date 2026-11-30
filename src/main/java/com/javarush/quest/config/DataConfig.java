@@ -10,6 +10,9 @@ import lombok.RequiredArgsConstructor;
 
 import java.util.List;
 
+/**
+ * Populates the application repositories with initial sample users and quests at startup.
+ */
 @Component
 @RequiredArgsConstructor
 public class DataConfig {

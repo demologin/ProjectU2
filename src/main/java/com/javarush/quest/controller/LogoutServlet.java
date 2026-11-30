@@ -6,6 +6,9 @@ import com.javarush.quest.controller.base.BaseServlet;
 import com.javarush.quest.controller.base.Response;
 import jakarta.servlet.http.HttpServletRequest;
 
+/**
+ * Handles user logout requests by invalidating the current HTTP session.
+ */
 @Servlet(Url.LOGOUT)
 public class LogoutServlet extends BaseServlet {
 

@@ -13,6 +13,9 @@ import java.util.List;
 
 import static com.javarush.quest.exception.ErrorMessage.*;
 
+/**
+ * Loads and deserializes classpath resources into domain objects using registered parsers.
+ */
 @Component
 public class ResourceLoader {
     private final List<DataParser> parsers = new ArrayList<>();
@@ -22,6 +25,16 @@ public class ResourceLoader {
         parsers.add(yamlParser);
     }
 
+    /**
+     * Loads a classpath resource and deserializes its contents into a list of objects.
+     *
+     * @param <T>         the target element type
+     * @param resource    the classpath-relative path to the resource file; must not be {@code null}
+     * @param elementType the class representing the target element type
+     * @return a list of deserialized objects, or an empty list if the resource contains no entries
+     * @throws IllegalArgumentException if no registered parser supports the resource file extension
+     * @throws RuntimeException         if an I/O error occurs while reading or parsing the resource
+     */
     public <T> List<T> loadList(@NonNull String resource, Class<T> elementType) {
         DataParser parser = findParser(resource);
 

@@ -2,6 +2,9 @@ package com.javarush.quest.exception;
 
 import lombok.experimental.UtilityClass;
 
+/**
+ * Defines standardized internal exception messages and user-facing HTTP error descriptions.
+ */
 @UtilityClass
 public class ErrorMessage {
     //Exception messages

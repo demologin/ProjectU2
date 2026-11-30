@@ -13,6 +13,9 @@ import java.util.Optional;
 
 import static com.javarush.quest.entity.GameState.PLAYING;
 
+/**
+ * Manages active quest sessions, including creation, lookup, and progress persistence.
+ */
 @Component
 @RequiredArgsConstructor
 public class GameService {

@@ -3,6 +3,9 @@ package com.javarush.quest.util.data;
 import com.fasterxml.jackson.dataformat.yaml.YAMLMapper;
 import com.javarush.quest.config.annotation.Component;
 
+/**
+ * Parses YAML data streams using Jackson's {@code YAMLMapper}.
+ */
 @Component
 public class YamlParser extends JacksonParser {
 

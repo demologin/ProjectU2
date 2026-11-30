@@ -12,11 +12,22 @@ import java.util.stream.Collectors;
 
 import static com.javarush.quest.entity.GameState.*;
 
+/**
+ * Aggregates gameplay statistics for users across completed quests.
+ */
 @Component
 @RequiredArgsConstructor
 public class StatsService {
     private final GameRepository gameRepository;
 
+    /**
+     * Calculates total completed games, wins, and losses for a specific user, excluding games
+     * still in progress.
+     *
+     * @param userId the unique identifier of the user
+     * @return a {@code UserStats} summary containing total completed games, wins, and losses
+     * (all zero if none completed)
+     */
     public UserStats collectStats(Long userId) {
         EnumMap<GameState, Long> playedGames = gameRepository
                 .findAllWithoutState(userId, PLAYING)

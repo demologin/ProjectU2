@@ -12,6 +12,9 @@ import lombok.extern.slf4j.Slf4j;
 import java.io.IOException;
 import java.util.Optional;
 
+/**
+ * Enforces user authentication for protected quest, scene, and profile routes.
+ */
 @Slf4j
 @Priority(2)
 @WebFilter({Url.QUEST, Url.SCENE, Url.PROFILE})

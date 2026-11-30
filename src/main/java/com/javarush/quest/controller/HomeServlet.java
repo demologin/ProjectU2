@@ -8,6 +8,9 @@ import com.javarush.quest.service.QuestService;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 
+/**
+ * Handles requests to the application home page by loading all available quests for display.
+ */
 @Servlet(Url.ROOT)
 @RequiredArgsConstructor
 public class HomeServlet extends BaseServlet {

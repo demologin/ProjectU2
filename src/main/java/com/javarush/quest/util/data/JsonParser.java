@@ -3,6 +3,9 @@ package com.javarush.quest.util.data;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.javarush.quest.config.annotation.Component;
 
+/**
+ * Parses JSON data streams using Jackson's {@code ObjectMapper}.
+ */
 @Component
 public class JsonParser extends JacksonParser {
 

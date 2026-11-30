@@ -8,10 +8,20 @@ import lombok.RequiredArgsConstructor;
 
 import java.util.Map;
 
+/**
+ * Configures and registers discovered HTTP servlets within the Jakarta {@link ServletContext}.
+ */
 @Component
 @RequiredArgsConstructor
 public class WebConfig {
 
+    /**
+     * Registers all beans annotated with {@link Servlet} from the application context
+     * into the servlet container.
+     *
+     * @param servletContext     the active Jakarta servlet context
+     * @param applicationContext the DI container holding instantiated application beans
+     */
     public void registerServlets(ServletContext servletContext,
                                  ApplicationContext applicationContext) {
         Map<Class<?>, Object> beans = applicationContext.getBeans();

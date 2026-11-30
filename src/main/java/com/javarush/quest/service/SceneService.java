@@ -6,6 +6,9 @@ import com.javarush.quest.exception.impl.EntityNotFoundException;
 import com.javarush.quest.repository.SceneRepository;
 import lombok.RequiredArgsConstructor;
 
+/**
+ * Provides retrieval operations for individual quest scenes.
+ */
 @Component
 @RequiredArgsConstructor
 public class SceneService {

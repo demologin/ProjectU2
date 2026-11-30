@@ -10,6 +10,9 @@ import com.javarush.quest.service.StatsService;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 
+/**
+ * Displays the authenticated user's profile page along with their gameplay statistics.
+ */
 @Servlet(Url.PROFILE)
 @RequiredArgsConstructor
 public class ProfileServlet extends BaseServlet {

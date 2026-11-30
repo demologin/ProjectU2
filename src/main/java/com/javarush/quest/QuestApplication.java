@@ -11,6 +11,10 @@ import lombok.extern.slf4j.Slf4j;
 
 import static com.javarush.quest.exception.ErrorMessage.*;
 
+/**
+ * Bootstraps the web application upon servlet container startup by initializing the DI context,
+ * loading initial data, and registering servlets.
+ */
 @Slf4j
 @WebListener
 public class QuestApplication implements ServletContextListener {

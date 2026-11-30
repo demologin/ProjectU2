@@ -14,12 +14,19 @@ import lombok.RequiredArgsConstructor;
 
 import java.util.Optional;
 
+/**
+ * Manages quest overview pages and initiates new quest sessions for authenticated users.
+ */
 @Servlet(Url.QUEST)
 @RequiredArgsConstructor
 public class QuestServlet extends BaseServlet {
     private final QuestService questService;
     private final GameService gameService;
 
+    /**
+     * Displays the quest exposition page, or redirects to the current scene if the user already has
+     * an active game for this quest.
+     */
     @Override
     protected Response handleGet(HttpServletRequest request) {
         Long userId = ((User) request.getAttribute(Key.USER)).getId();
@@ -34,6 +41,9 @@ public class QuestServlet extends BaseServlet {
         return Response.view();
     }
 
+    /**
+     * Starts a new game session at the quest's initial scene and redirects the user to that scene.
+     */
     @Override
     protected Redirect handlePost(HttpServletRequest request) {
         Long userId = ((User) request.getAttribute(Key.USER)).getId();
