@@ -1,0 +1,47 @@
+<%@ page contentType="text/html;charset=UTF-8" pageEncoding="UTF-8" %>
+<%@ page import="com.javarush.quest.config.constant.Schema.Url" %>
+<%@ taglib prefix="c" uri="jakarta.tags.core" %>
+
+<%@ include file="parts/header.jsp" %>
+<section class="position-relative py-4 py-xl-5">
+    <div class="container">
+        <div class="row mb-5">
+            <div class="col-md-8 col-xl-6 text-center mx-auto">
+                <h2>Регистрация</h2>
+                <p>Чтобы начать пользоваться сервисом, необходимо зарегистрироваться:</p>
+            </div>
+        </div>
+        <div class="row d-flex justify-content-center">
+            <div class="col-md-6 col-xl-4">
+                <div class="card bg-dark-subtle mb-5">
+                    <div class="card-body d-flex flex-column align-items-center">
+                        <div class="bs-icon-sm bs-icon-circle bs-icon-primary my-4 bs-icon">
+                            <i class="bi bi-person"></i>
+                        </div>
+                        <form class="text-center" method="post">
+                            <div class="mb-3">
+                                <label>
+                                    <input class="form-control" type="text" name="login"
+                                           placeholder="Имя пользователя" autofocus="" value="test">
+                                </label>
+                            </div>
+                            <div class="mb-3">
+                                <label>
+                                    <input class="form-control" type="password" name="password"
+                                           placeholder="Пароль" value="test">
+                                </label>
+                            </div>
+                            <div class="mb-3">
+                                <button class="btn btn-primary w-100 d-block" type="submit">Создать аккаунт</button>
+                            </div>
+                        </form>
+                        <p class="text-muted">
+                            Уже есть аккаунт?&nbsp;<a href="<c:url value="${Url.LOGIN}"/>">Войти</a>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+<%@include file="parts/footer.jsp" %>
