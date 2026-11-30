@@ -1,25 +1,26 @@
 package com.javarush.quest.controller.base;
 
 import com.javarush.quest.config.annotation.Servlet;
-import com.javarush.quest.config.annotation.ServletMetadata;
 import com.javarush.quest.config.constant.Schema.*;
+import com.javarush.quest.controller.base.Response.Redirect;
+import com.javarush.quest.controller.base.Response.View;
+import com.javarush.quest.exception.impl.MethodNotAllowedException;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import lombok.NonNull;
 
 import java.io.IOException;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.util.Map;
-import java.util.Optional;
-import java.util.StringJoiner;
+import java.util.Objects;
+import java.util.stream.Collectors;
 
 import static com.javarush.quest.exception.ErrorMessage.*;
 
-public abstract class BaseServlet extends HttpServlet implements ServletMetadata {
-    private final String defaultJsp;
+public abstract class BaseServlet extends HttpServlet {
+    private final View defaultView;
 
     protected BaseServlet() {
         Servlet annotation = getClass().getAnnotation(Servlet.class);
@@ -27,73 +28,80 @@ public abstract class BaseServlet extends HttpServlet implements ServletMetadata
         if (annotation == null) {
             throw new IllegalStateException(ANNOTATION_REQUIRED + getClass().getName());
         }
-
-        if (annotation.defaultJsp().isBlank()) {
-            String urlMapping = getUrlPatterns(annotation)[0];
-            defaultJsp = setDefaultJsp(urlMapping);
-        } else {
-            defaultJsp = annotation.defaultJsp();
-        }
+        String name = extractViewName(annotation.value());
+        defaultView = Response.view(name);
     }
 
-    private String setDefaultJsp(String urlMapping) {
-        return Optional.of(urlMapping)
-                .map(m -> m.endsWith("/*") ? m.substring(0, m.length() - 2) : m)
-                .map(m -> m.startsWith("/") ? m.substring(1) : m)
-                .map(m -> m.contains("/") ? m.substring(m.lastIndexOf("/") + 1) : m)
-                .filter(m -> !m.isBlank())
-                .orElse(Jsp.INDEX);
-    }
+    private static String extractViewName(String urlPattern) {
+        String path = urlPattern.endsWith("/*")
+                ? urlPattern.substring(0, urlPattern.length() - 2)
+                : urlPattern;
 
-    @Override
-    protected final void doGet(HttpServletRequest req, HttpServletResponse resp)
-            throws ServletException, IOException {
-        process(req, resp, handleGet(req));
-    }
-
-    @Override
-    protected final void doPost(HttpServletRequest req, HttpServletResponse resp)
-            throws ServletException, IOException {
-        process(req, resp, handlePost(req));
+        int lastSlash = path.lastIndexOf('/');
+        String name = (lastSlash >= 0) ? path.substring(lastSlash + 1) : path;
+        return name.isBlank() ? Page.HOME : name;
     }
 
     protected Response handleGet(HttpServletRequest request) {
-        return Response.JSP;
+        return Response.view();
     }
 
-    protected Response handlePost(HttpServletRequest request) {
-        return Response.JSP;
+    protected Redirect handlePost(HttpServletRequest request) {
+        throw new MethodNotAllowedException(POST_UNSUPPORTED + getClass().getName());
     }
 
-    private void process(HttpServletRequest req, HttpServletResponse resp,
-                         @NonNull Response action) throws ServletException, IOException {
-        switch (action) {
-            case Response.JSP() -> {
-                String jsp = buildPathToJsp(defaultJsp);
-                req.getRequestDispatcher(jsp).forward(req, resp);
-            }
-            case Response.Forward(String target, boolean isJsp) -> {
-                String path = isJsp ? buildPathToJsp(target) : target;
-                req.getRequestDispatcher(path).forward(req, resp);
-            }
-            case Response.Redirect(String target, Map<String, String> queryParams) -> {
-                String location = buildRedirectUrl(target, queryParams);
-                resp.sendRedirect(req.getContextPath() + location);
-            }
+    @Override
+    protected final void doGet(HttpServletRequest request,
+                               HttpServletResponse response
+    ) throws ServletException, IOException {
+        switch (handleGet(request)) {
+            case View view -> renderView(view, request, response);
+            case Redirect redirect -> sendRedirect(redirect, request, response);
+            case null -> throw new NullPointerException(NULL_RESPONSE);
         }
     }
 
-    private String buildPathToJsp(String jsp) {
-        return String.format(Jsp.FORMAT, jsp);
+    @Override
+    protected final void doPost(HttpServletRequest request,
+                                HttpServletResponse response
+    ) throws IOException {
+        Redirect redirect = handlePost(request);
+        Objects.requireNonNull(redirect, NULL_RESPONSE);
+        sendRedirect(redirect, request, response);
     }
 
-    private String buildRedirectUrl(String target, Map<String, String> queryParams) {
-        String string = target.startsWith("/") ? target : "/" + target;
-        if (queryParams.isEmpty()) return string;
+    private void renderView(View view,
+                            HttpServletRequest request,
+                            HttpServletResponse response
+    ) throws ServletException, IOException {
+        View renderedView = view.name().isBlank() ? defaultView : view;
+        String viewPath = String.format(Page.FORMAT, renderedView.name());
+        request.getRequestDispatcher(viewPath).forward(request, response);
+    }
 
-        StringJoiner joiner = new StringJoiner("&", "?", "");
-        queryParams.forEach((key, value) -> joiner.add(key + "="
-                + URLEncoder.encode(value, StandardCharsets.UTF_8)));
-        return string + joiner;
+    private void sendRedirect(Redirect redirect,
+                              HttpServletRequest request,
+                              HttpServletResponse response
+    ) throws IOException {
+        String target = redirect.target();
+        String path = target.startsWith("/") ? target : "/" + target;
+        String query = buildQueryString(redirect.queryParams());
+        response.sendRedirect(request.getContextPath() + path + query);
+    }
+
+    private static String buildQueryString(Map<String, String> queryParams) {
+        if (queryParams.isEmpty()) return "";
+
+        return queryParams.entrySet().stream()
+                .map(param -> {
+                    String key = encode(param.getKey());
+                    String value = encode(param.getValue());
+                    return "%s=%s".formatted(key, value);
+                })
+                .collect(Collectors.joining("&", "?", ""));
+    }
+
+    private static String encode(String value) {
+        return URLEncoder.encode(value, StandardCharsets.UTF_8);
     }
 }

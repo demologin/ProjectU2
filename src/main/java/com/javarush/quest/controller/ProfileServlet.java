@@ -10,7 +10,7 @@ import com.javarush.quest.service.StatsService;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 
-@Servlet(urlPatterns = Url.USERS, defaultJsp = Jsp.PROFILE)
+@Servlet(Url.PROFILE)
 @RequiredArgsConstructor
 public class ProfileServlet extends BaseServlet {
     private final StatsService statsService;
@@ -20,6 +20,6 @@ public class ProfileServlet extends BaseServlet {
         Long userId = ((User) request.getAttribute(Key.USER)).getId();
         UserStats userStats = statsService.collectStats(userId);
         request.setAttribute(Key.USER_STATS, userStats);
-        return Response.JSP;
+        return Response.view();
     }
 }

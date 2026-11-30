@@ -16,6 +16,6 @@ public class HomeServlet extends BaseServlet {
     @Override
     protected Response handleGet(HttpServletRequest request) {
         request.setAttribute(Key.QUESTS, questService.getQuests());
-        return Response.forward(Jsp.HOME);
+        return Response.view();
     }
 }

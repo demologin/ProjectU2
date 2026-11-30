@@ -9,10 +9,6 @@ import java.lang.annotation.Target;
 @Target(ElementType.TYPE)
 @Retention(RetentionPolicy.RUNTIME)
 public @interface Servlet {
-    String[] value() default {};
-
-    String[] urlPatterns() default {};
-
-    String defaultJsp() default "";
+    String value();
 
 }

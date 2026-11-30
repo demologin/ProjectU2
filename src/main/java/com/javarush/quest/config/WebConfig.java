@@ -2,7 +2,6 @@ package com.javarush.quest.config;
 
 import com.javarush.quest.config.annotation.Component;
 import com.javarush.quest.config.annotation.Servlet;
-import com.javarush.quest.config.annotation.ServletMetadata;
 import jakarta.servlet.ServletContext;
 import jakarta.servlet.http.HttpServlet;
 import lombok.RequiredArgsConstructor;
@@ -11,7 +10,7 @@ import java.util.Map;
 
 @Component
 @RequiredArgsConstructor
-public class WebConfig implements ServletMetadata {
+public class WebConfig {
 
     public void registerServlets(ServletContext servletContext,
                                  ApplicationContext applicationContext) {
@@ -19,14 +18,13 @@ public class WebConfig implements ServletMetadata {
 
         beans.forEach((type, bean) -> {
             if (!HttpServlet.class.isAssignableFrom(type)) return;
-            if (!type.isAnnotationPresent(Servlet.class)) return;
 
-            String[] urlPatterns = getUrlPatterns(type);
-            if (urlPatterns.length == 0) return;
+            Servlet annotation = type.getAnnotation(Servlet.class);
+            if (annotation == null) return;
 
             servletContext
                     .addServlet(type.getSimpleName(), (HttpServlet) bean)
-                    .addMapping(urlPatterns);
+                    .addMapping(annotation.value());
         });
     }
 }

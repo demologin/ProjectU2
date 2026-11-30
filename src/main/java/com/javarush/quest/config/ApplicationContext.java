@@ -41,7 +41,7 @@ public class ApplicationContext {
         }
     }
 
-    public void scan(Class<?> rootClass) {
+    public void scanFrom(Class<?> rootClass) {
         String basePackage = rootClass.getPackageName();
         Path rootPath = resolveRootPath(rootClass, basePackage);
 
@@ -85,7 +85,7 @@ public class ApplicationContext {
     }
 
     private boolean isRegularClass(Class<?> type) {
-        return !type.isAnnotation() && !type.isInterface()
+        return !type.isInterface() && !type.isAnnotation()
                 && !Modifier.isAbstract(type.getModifiers());
     }
 
@@ -94,8 +94,8 @@ public class ApplicationContext {
 
         return Arrays.stream(type.getAnnotations())
                 .map(Annotation::annotationType)
-                .filter(annotationType -> {
-                    String packageName = annotationType.getPackageName();
+                .filter(annotationClass -> {
+                    String packageName = annotationClass.getPackageName();
                     return !packageName.startsWith("java.lang.annotation");
                 })
                 .anyMatch(this::isComponent);

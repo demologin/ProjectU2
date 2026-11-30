@@ -9,8 +9,8 @@ import static org.mockito.Mockito.verify;
 class LogoutServletIT extends BaseIT {
 
     @Test
-    @DisplayName("When logout then invalidate session")
-    void whenLogoutThenInvalidateSession() {
+    @DisplayName("When get logout then invalidate session")
+    void whenGetLogoutThenInvalidateSession() {
         LogoutServlet logoutServlet = context.getBean(LogoutServlet.class);
         logoutServlet.handleGet(request);
         verify(session).invalidate();

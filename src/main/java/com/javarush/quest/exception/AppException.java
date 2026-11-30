@@ -3,6 +3,7 @@ package com.javarush.quest.exception;
 import lombok.Getter;
 
 @Getter
+@SuppressWarnings("unused")
 public abstract class AppException extends RuntimeException {
     private final int httpStatus;
     private final String errorMessage;

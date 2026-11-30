@@ -14,7 +14,7 @@ import java.util.Optional;
 
 @Slf4j
 @Priority(2)
-@WebFilter({Url.QUEST, Url.SCENE, Url.USERS})
+@WebFilter({Url.QUEST, Url.SCENE, Url.PROFILE})
 public class AuthenticationFilter implements Filter {
 
     @Override

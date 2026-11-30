@@ -2,6 +2,7 @@ package com.javarush.quest.controller;
 
 import com.javarush.quest.BaseIT;
 import com.javarush.quest.config.constant.Schema.*;
+import com.javarush.quest.controller.base.Response;
 import com.javarush.quest.controller.base.Response.Redirect;
 import com.javarush.quest.entity.User;
 import com.javarush.quest.repository.UserRepository;
@@ -9,7 +10,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-import java.util.LinkedHashMap;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -27,18 +27,17 @@ class SignupServletIT extends BaseIT {
     }
 
     @Test
-    @DisplayName("When signup then redirect to profile")
-    void whenSignupThenRedirectToProfile() {
-        Redirect expected = new Redirect(Url.USERS, new LinkedHashMap<>());
-        Redirect actual = (Redirect) signupServlet.handlePost(request);
-
+    @DisplayName("When post signup then redirect to profile")
+    void whenPostSignupThenRedirectToProfile() {
+        Redirect expected = Response.redirect(Url.PROFILE);
+        Redirect actual = signupServlet.handlePost(request);
         assertEquals(expected.target(), actual.target()); //exclude generated id
         verify(session).setAttribute(eq(Key.USER), any(User.class));
     }
 
     @Test
-    @DisplayName("When signup then create new user")
-    void whenSignupThenCreateNewUser() {
+    @DisplayName("When post signup then create new user")
+    void whenPostSignupThenCreateNewUser() {
         signupServlet.handlePost(request);
         UserRepository userRepository = context.getBean(UserRepository.class);
         Optional<User> userOpt = userRepository.findFirstBy("login", "password");

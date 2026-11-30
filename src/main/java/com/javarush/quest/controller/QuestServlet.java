@@ -4,6 +4,7 @@ import com.javarush.quest.config.annotation.Servlet;
 import com.javarush.quest.config.constant.Schema.*;
 import com.javarush.quest.controller.base.BaseServlet;
 import com.javarush.quest.controller.base.Response;
+import com.javarush.quest.controller.base.Response.Redirect;
 import com.javarush.quest.entity.Game;
 import com.javarush.quest.entity.User;
 import com.javarush.quest.service.GameService;
@@ -30,11 +31,11 @@ public class QuestServlet extends BaseServlet {
             return Response.redirect(Url.SCENE).withParam(Key.ID, sceneId);
         }
         request.setAttribute(Key.QUEST, questService.getQuest(questId));
-        return Response.JSP;
+        return Response.view();
     }
 
     @Override
-    protected Response handlePost(HttpServletRequest request) {
+    protected Redirect handlePost(HttpServletRequest request) {
         Long userId = ((User) request.getAttribute(Key.USER)).getId();
         String questId = request.getParameter(Key.ID);
         String sceneId = questService.getQuest(questId).getStartSceneId();

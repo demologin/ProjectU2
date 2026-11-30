@@ -13,13 +13,13 @@ import static org.mockito.Mockito.*;
 class ProfileServletIT extends BaseIT {
 
     @Test
-    @DisplayName("When request profile then show jsp")
-    void whenRequestProfileThenShowJsp() {
+    @DisplayName("When get profile then render view")
+    void whenGetProfileThenRenderView() {
         when(request.getAttribute(Key.USER)).thenReturn(testUser);
         ProfileServlet profileServlet = context.getBean(ProfileServlet.class);
         Response actual = profileServlet.handleGet(request);
 
-        assertEquals(Response.JSP, actual);
+        assertEquals(Response.view(), actual);
         verify(request).setAttribute(eq(Key.USER_STATS), any(UserStats.class));
     }
 }

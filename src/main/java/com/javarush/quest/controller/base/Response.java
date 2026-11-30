@@ -1,28 +1,50 @@
 package com.javarush.quest.controller.base;
 
+import lombok.NonNull;
+
 import java.util.LinkedHashMap;
 import java.util.Map;
 
+import static com.javarush.quest.exception.ErrorMessage.*;
+
 public sealed interface Response {
-    Response JSP = new JSP();
 
-    record JSP() implements Response {}
+    record View(@NonNull String name) implements Response {
+        private static final View DEFAULT = new View("");
+    }
 
-    record Forward(String target, boolean isJsp) implements Response {}
+    record Redirect(@NonNull String target,
+                    @NonNull Map<String, String> queryParams) implements Response {
+        public Redirect {
+            if (target.isBlank()) {
+                throw new IllegalArgumentException(BLANK_REDIRECT_TARGET);
+            }
+            queryParams = Map.copyOf(queryParams);
+        }
 
-    record Redirect(String target, Map<String, String> queryParams) implements Response {
-
-        public Redirect withParam(String key, Object value) {
-            queryParams.put(key, value.toString());
-            return this;
+        public Redirect withParam(@NonNull String key,
+                                  @NonNull Object value) {
+            if (key.isBlank()) {
+                throw new IllegalArgumentException(BLANK_QUERY_PARAM_KEY);
+            }
+            Map<String, String> updatedParams = new LinkedHashMap<>(queryParams);
+            updatedParams.put(key, value.toString());
+            return new Redirect(target, updatedParams);
         }
     }
 
-    static Response forward(String target) {
-        return new Forward(target, !target.startsWith("/"));
+    static View view() {
+        return View.DEFAULT;
     }
 
-    static Redirect redirect(String target) {
-        return new Redirect(target, new LinkedHashMap<>());
+    static View view(@NonNull String name) {
+        if (name.isBlank()) {
+            throw new IllegalArgumentException(BLANK_VIEW_NAME);
+        }
+        return new View(name);
+    }
+
+    static Redirect redirect(@NonNull String target) {
+        return new Redirect(target, Map.of());
     }
 }

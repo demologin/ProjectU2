@@ -31,7 +31,6 @@ public class GameService {
 
         gameRepository.save(game);
         user.getGames().add(game);
-        //userRepository.save(user); -- redundant with in-memory repo
     }
 
     public void saveGame(Long userId, Scene scene) {
@@ -40,6 +39,5 @@ public class GameService {
 
         game.setCurrentSceneId(scene.getId());
         game.setGameState(scene.getGameState());
-        //gameRepository.save(game); -- redundant with in-memory repo
     }
 }

@@ -4,6 +4,7 @@ import com.javarush.quest.config.annotation.Servlet;
 import com.javarush.quest.config.constant.Schema.*;
 import com.javarush.quest.controller.base.BaseServlet;
 import com.javarush.quest.controller.base.Response;
+import com.javarush.quest.controller.base.Response.Redirect;
 import com.javarush.quest.entity.User;
 import com.javarush.quest.service.UserService;
 import jakarta.servlet.http.HttpServletRequest;
@@ -17,7 +18,7 @@ public class LoginServlet extends BaseServlet {
     private final UserService userService;
 
     @Override
-    protected Response handlePost(HttpServletRequest request) {
+    protected Redirect handlePost(HttpServletRequest request) {
         String login = request.getParameter(Key.LOGIN);
         String password = request.getParameter(Key.PASSWORD);
         User user = userService.getUser(login, password);

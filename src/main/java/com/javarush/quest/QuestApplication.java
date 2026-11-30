@@ -20,7 +20,7 @@ public class QuestApplication implements ServletContextListener {
         try {
             log.info("Loading application context");
             ApplicationContext context = new ApplicationContext();
-            context.scan(QuestApplication.class);
+            context.scanFrom(QuestApplication.class);
             log.info("Application context initialized");
 
             log.info("Loading data config");

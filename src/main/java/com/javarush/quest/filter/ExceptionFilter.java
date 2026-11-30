@@ -19,8 +19,8 @@ import static com.javarush.quest.exception.ErrorMessage.*;
 @Priority(1)
 @WebFilter(Url.WILDCARD)
 public class ExceptionFilter implements Filter {
-    private static final String ERROR_JSP = String.format(Jsp.FORMAT, Jsp.ERROR);
-    private static final String LOGIN_JSP = String.format(Jsp.FORMAT, Jsp.LOGIN);
+    private static final String ERROR_JSP = String.format(Page.FORMAT, Page.ERROR);
+    private static final String LOGIN_JSP = String.format(Page.FORMAT, Page.LOGIN);
 
     private record ErrorDetails(int status, String errorMessage, String targetJsp) {}
 
@@ -61,7 +61,7 @@ public class ExceptionFilter implements Filter {
             req.setAttribute(Key.ERROR_MESSAGE, error.errorMessage());
             req.getRequestDispatcher(error.targetJsp()).forward(req, resp);
         } else {
-            log.error("Response already committed. Cannot forward to target: {}", error.targetJsp());
+            log.error("Response already committed. Cannot forward to: {}", error.targetJsp());
         }
     }
 }
