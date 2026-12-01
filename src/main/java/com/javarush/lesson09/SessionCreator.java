@@ -3,6 +3,8 @@ package com.javarush.lesson09;
 import com.javarush.khmelov.entity.Answer;
 import com.javarush.khmelov.entity.Question;
 import com.javarush.khmelov.entity.User;
+import com.javarush.lesson12.hibernate.PasswordConverter;
+import com.javarush.lesson12.hibernate.Person;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 import org.hibernate.Transaction;
@@ -17,6 +19,9 @@ public class SessionCreator implements AutoCloseable {
                 .configure()
                 .setPhysicalNamingStrategy(new CamelCaseToUnderscoresNamingStrategy())
                 .addAnnotatedClass(User.class)
+                .addAnnotatedClass(Person.class)
+                //v2 .addAttributeConverter(PasswordConverter.class, true)
+                //v3 .addAttributeConverter(PasswordConverter.class, false)
                 .buildSessionFactory();
 
         // configuration.configure("hibernate.cfg.xml");
