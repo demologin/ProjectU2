@@ -20,6 +20,7 @@ public class Scene implements Entity<String> {
     @Builder.Default
     private GameState gameState = GameState.PLAYING;
 
-    private final Collection<Option> options = new ArrayList<>();
+    @Builder.Default
+    private Collection<Option> options = new ArrayList<>();
 
 }

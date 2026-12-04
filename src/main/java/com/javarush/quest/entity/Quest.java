@@ -18,6 +18,8 @@ public class Quest implements Entity<String> {
     private String text;
     private String description;
     private String startSceneId;
-    private final Collection<Scene> scenes = new ArrayList<>();
+
+    @Builder.Default
+    private Collection<Scene> scenes = new ArrayList<>();
 
 }

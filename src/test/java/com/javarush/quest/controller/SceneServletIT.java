@@ -1,49 +1,69 @@
 package com.javarush.quest.controller;
 
-import com.javarush.quest.BaseIT;
+import com.javarush.quest.common.extension.Inject;
+import com.javarush.quest.common.extension.IntegrationTest;
+import com.javarush.quest.common.factory.TestData;
+import com.javarush.quest.common.factory.TestDataFixture;
 import com.javarush.quest.config.constant.Schema.*;
 import com.javarush.quest.controller.base.Response;
+import com.javarush.quest.entity.Quest;
 import com.javarush.quest.entity.Scene;
-import com.javarush.quest.repository.GameRepository;
+import com.javarush.quest.entity.User;
+import jakarta.servlet.http.HttpServletRequest;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.mockito.Mock;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
+import java.util.ArrayList;
+import java.util.List;
 
-class SceneServletIT extends BaseIT {
-    SceneServlet sceneServlet;
-    GameRepository gameRepository;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.BDDMockito.given;
+import static org.mockito.BDDMockito.then;
+
+@IntegrationTest
+class SceneServletIT {
+    @Mock HttpServletRequest request;
+    @Inject SceneServlet sceneServlet;
+
+    Scene startScene;
+    Scene nextScene;
+    Quest quest;
 
     @BeforeEach
-    void setUp() {
-        sceneServlet = context.getBean(SceneServlet.class);
-        gameRepository = context.getBean(GameRepository.class);
-        gameRepository.save(testGame);
-        testUser.getGames().add(testGame);
+    void setUp(TestDataFixture fixture) {
+        startScene = TestData.aScene().build();
+        nextScene = TestData.aScene().build();
+
+        quest = fixture.givenQuest(q -> q
+                .startSceneId(startScene.getId())
+                .scenes(new ArrayList<>(List.of(startScene, nextScene)))
+        );
     }
 
     @Test
     @DisplayName("When get scene then render view")
     void whenGetSceneThenRenderView() {
-        when(request.getParameter(Key.ID)).thenReturn("ship-0");
-        assertEquals(Response.view(), sceneServlet.handleGet(request));
-        verify(request).setAttribute(eq(Key.SCENE), any(Scene.class));
+        given(request.getParameter(Key.ID)).willReturn(startScene.getId());
+        Response actual = sceneServlet.handleGet(request);
+
+        assertThat(actual).isEqualTo(Response.view());
+        then(request).should().setAttribute(Key.SCENE, startScene);
     }
 
     @Test
     @DisplayName("When post scene then redirect to next scene")
-    void whenPostSceneThenRedirectToNextScene() {
-        when(request.getAttribute(Key.USER)).thenReturn(testUser);
-        when(request.getParameter(Key.ID)).thenReturn("ship-1");
+    void whenPostSceneThenRedirectToNextScene(TestDataFixture fixture) {
+        User user = fixture.givenUser();
+        fixture.givenGameFor(user, quest);
+        given(request.getAttribute(Key.USER)).willReturn(user);
+        given(request.getParameter(Key.ID)).willReturn(nextScene.getId());
 
-        assertEquals(
-                Response.redirect(Url.SCENE).withParam(Key.ID, "ship-1"),
-                sceneServlet.handlePost(request)
-        );
+        Response actual = sceneServlet.handlePost(request);
+        Response expected = Response.redirect(Url.SCENE)
+                .withParam(Key.ID, nextScene.getId());
+
+        assertThat(actual).isEqualTo(expected);
     }
 }

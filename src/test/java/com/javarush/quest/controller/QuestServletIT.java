@@ -1,65 +1,83 @@
 package com.javarush.quest.controller;
 
-import com.javarush.quest.BaseIT;
+import com.javarush.quest.common.extension.Inject;
+import com.javarush.quest.common.extension.IntegrationTest;
+import com.javarush.quest.common.factory.TestData;
+import com.javarush.quest.common.factory.TestDataFixture;
 import com.javarush.quest.config.constant.Schema.*;
 import com.javarush.quest.controller.base.Response;
+import com.javarush.quest.entity.Game;
+import com.javarush.quest.entity.Quest;
+import com.javarush.quest.entity.User;
 import com.javarush.quest.exception.impl.EntityNotFoundException;
-import com.javarush.quest.repository.GameRepository;
+import jakarta.servlet.http.HttpServletRequest;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.mockito.Mock;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.catchThrowable;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.*;
+import static org.mockito.BDDMockito.given;
+import static org.mockito.BDDMockito.then;
+import static org.mockito.Mockito.never;
 
-class QuestServletIT extends BaseIT {
-    QuestServlet questServlet;
-    GameRepository gameRepository;
+@IntegrationTest
+class QuestServletIT {
+    @Mock HttpServletRequest request;
+    @Inject QuestServlet questServlet;
+
+    User user;
+    Quest quest;
 
     @BeforeEach
-    void setUp() {
-        questServlet = context.getBean(QuestServlet.class);
-        gameRepository = context.getBean(GameRepository.class);
-        when(request.getAttribute(Key.USER)).thenReturn(testUser);
-        when(request.getParameter(Key.ID)).thenReturn("ship");
+    void setUp(TestDataFixture fixture) {
+        user = fixture.givenUser();
+        quest = fixture.givenQuest();
+        given(request.getAttribute(Key.USER)).willReturn(user);
+        given(request.getParameter(Key.ID)).willReturn(quest.getId());
     }
 
     @Test
     @DisplayName("When game is present then redirect to scene")
-    void whenGameIsPresentThenRedirectToScene() {
-        testUser.getGames().add(testGame);
-        gameRepository.save(testGame);
-        Response expected = Response.redirect(Url.SCENE)
-                .withParam(Key.ID, testGame.getCurrentSceneId());
-        Response actual = questServlet.handleGet(request);
+    void whenGameIsPresentThenRedirectToScene(TestDataFixture fixture) {
+        Game game = fixture.givenGameFor(user, quest);
 
-        assertEquals(expected, actual);
-        verify(request, never()).setAttribute(eq(Key.QUEST), any());
+        Response actual = questServlet.handleGet(request);
+        Response expected = Response.redirect(Url.SCENE)
+                .withParam(Key.ID, game.getCurrentSceneId());
+
+        assertThat(actual).isEqualTo(expected);
+        then(request).should(never()).setAttribute(eq(Key.QUEST), any());
     }
 
     @Test
     @DisplayName("When game not present then render view")
     void whenGameNotPresentThenRenderView() {
-        assertEquals(Response.view(), questServlet.handleGet(request));
-        verify(request).setAttribute(eq(Key.QUEST), any());
+        Response actual = questServlet.handleGet(request);
+        assertThat(actual).isEqualTo(Response.view());
+        then(request).should().setAttribute(Key.QUEST, quest);
     }
 
     @Test
     @DisplayName("When quest not found then throw")
     void whenQuestNotFoundThenThrow() {
-        when(request.getParameter(Key.ID)).thenReturn("invalid");
-        assertThrows(EntityNotFoundException.class, () -> questServlet.handleGet(request));
+        Quest invalidQuest = TestData.aQuest().build();
+        given(request.getParameter(Key.ID)).willReturn(invalidQuest.getId());
+
+        Throwable thrown = catchThrowable(() -> questServlet.handleGet(request));
+        assertThat(thrown).isInstanceOf(EntityNotFoundException.class);
     }
 
     @Test
     @DisplayName("When post quest then redirect to start scene")
     void whenPostQuestThenRedirectToStartScene() {
-        assertEquals(
-                Response.redirect(Url.SCENE).withParam(Key.ID, "ship-0"),
-                questServlet.handlePost(request)
-        );
+        Response actual = questServlet.handlePost(request);
+        Response expected = Response.redirect(Url.SCENE)
+                .withParam(Key.ID, quest.getStartSceneId());
+
+        assertThat(actual).isEqualTo(expected);
     }
 }

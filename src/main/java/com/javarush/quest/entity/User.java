@@ -16,6 +16,8 @@ public class User implements Entity<Long> {
     private Long id;
     private String login;
     private String password;
-    private final Collection<Game> games = new ArrayList<>();
+
+    @Builder.Default
+    private Collection<Game> games = new ArrayList<>();
 
 }
