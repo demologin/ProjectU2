@@ -1,9 +1,7 @@
 package com.javarush.khmelov.repository;
 
 import com.javarush.khmelov.entity.Quest;
-import com.javarush.lesson09.SessionCreator;
-
-import java.util.stream.Stream;
+import com.javarush.khmelov.config.SessionCreator;
 
 public class QuestRepository extends BaseRepository<Quest> {
 

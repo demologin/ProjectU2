@@ -12,6 +12,6 @@
     <property name="format_sql">true</property>
 
     <!-- DB schema will be updated if needed -->
-     <property name="hibernate.hbm2ddl.auto">validate</property>
+<!--     <property name="hibernate.hbm2ddl.auto">validate</property>-->
   </session-factory>
 </hibernate-configuration>

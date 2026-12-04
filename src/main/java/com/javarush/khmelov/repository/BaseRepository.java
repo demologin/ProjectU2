@@ -1,6 +1,6 @@
 package com.javarush.khmelov.repository;
 
-import com.javarush.lesson09.SessionCreator;
+import com.javarush.khmelov.config.SessionCreator;
 import jakarta.persistence.Transient;
 import jakarta.persistence.criteria.Predicate;
 import org.hibernate.Session;

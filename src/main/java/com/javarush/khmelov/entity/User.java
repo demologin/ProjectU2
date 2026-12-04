@@ -37,7 +37,7 @@ public class User implements AbstractEntity {
     @Enumerated(EnumType.STRING)
     private Role role;
 
-    @Transient
+    @OneToMany(mappedBy = "author", fetch = FetchType.LAZY)
     private final Collection<Quest> quests = new ArrayList<>();
 
     @Transient

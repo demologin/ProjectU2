@@ -1,6 +1,6 @@
 package com.javarush.lesson12.hibernate;
 
-import com.javarush.lesson09.SessionCreator;
+import com.javarush.khmelov.config.SessionCreator;
 import org.hibernate.Session;
 import org.hibernate.Transaction;
 
