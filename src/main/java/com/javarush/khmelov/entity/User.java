@@ -37,8 +37,12 @@ public class User implements AbstractEntity {
     @Enumerated(EnumType.STRING)
     private Role role;
 
-    @OneToMany(mappedBy = "author", fetch = FetchType.LAZY)
+    @OneToMany(cascade = CascadeType.ALL)
+    @JoinColumn(name = "users_id")
     private final Collection<Quest> quests = new ArrayList<>();
+
+    @OneToOne(cascade = CascadeType.ALL, mappedBy = "user")
+    private UserInfo userInfo;
 
     @Transient
     private final Collection<Game> games = new ArrayList<>();

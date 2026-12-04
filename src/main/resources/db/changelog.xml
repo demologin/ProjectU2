@@ -14,4 +14,6 @@
     <include file="/db/history/2025/01/16-07-answer.xml" relativeToChangelogFile="false"/>
     <include file="/db/history/2025/01/16-08-game.xml" relativeToChangelogFile="false"/>
 
+    <include file="/db/history/2026/12/12-04-user-info.xml" relativeToChangelogFile="false"/>
+    <include file="/db/history/2026/12/12-04-user-info-data.xml" relativeToChangelogFile="false"/>
 </databaseChangeLog>

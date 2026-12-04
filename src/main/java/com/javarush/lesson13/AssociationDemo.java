@@ -3,6 +3,9 @@ package com.javarush.lesson13;
 import com.javarush.khmelov.config.Config;
 import com.javarush.khmelov.config.LiqubaseInit;
 import com.javarush.khmelov.config.SessionCreator;
+import com.javarush.khmelov.entity.Quest;
+import com.javarush.khmelov.entity.User;
+import com.javarush.khmelov.entity.UserInfo;
 import com.javarush.khmelov.repository.AnswerRepository;
 import com.javarush.khmelov.repository.QuestRepository;
 import com.javarush.khmelov.repository.QuestionRepository;
@@ -10,13 +13,46 @@ import com.javarush.khmelov.repository.UserRepository;
 import com.javarush.khmelov.service.QuestService;
 import com.javarush.khmelov.service.UserService;
 import org.hibernate.Session;
+import org.hibernate.Transaction;
 
 import java.lang.reflect.Proxy;
+import java.util.Collection;
 
 public class AssociationDemo {
 
     public static void main(String[] args) {
+        SessionCreator sessionCreator = new SessionCreator();
+        Session session = sessionCreator.getSession();
+        Transaction transaction = session.beginTransaction();
+        try (session; sessionCreator) {
+            String line = "=".repeat(40);
+            line = line + " %s " + line + "\n";
+            System.out.printf(line, "MANY TO ONE");
+            Quest quest = session.get(Quest.class, 1L);
+            System.out.println(quest);
+            User author = quest.getAuthor();
+            System.out.println(author);
 
+            System.out.printf(line, "ONE TO MANY");
+            quest.getQuestions().forEach(System.out::println);
+            User user = session.get(User.class, 1L);
+            System.out.println(user);
+            Collection<Quest> quests = user.getQuests();
+            int size = quests.size();
+            System.out.println("Quest size=" + size);
+
+            System.out.printf(line, "ONE TO ONE");
+            UserInfo userInfo = user.getUserInfo();
+            System.out.println(userInfo);
+            userInfo.setAddress("new Carl's address t="+System.currentTimeMillis());
+
+            //todo add MANY TO MANY
+
+            transaction.commit();
+        } catch (Exception e) {
+            transaction.rollback();
+            e.printStackTrace(System.out);
+        }
     }
 
     static {
@@ -31,6 +67,7 @@ public class AssociationDemo {
             QuestService questService = new QuestService(userRepository, questRepository, questionRepository, answerRepository);
             Config config = new Config(userService, questService, new LiqubaseInit());
             config.fillEmptyRepository();
+            sessionCreator.getSession().close();
         }
     }
 
