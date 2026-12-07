@@ -24,10 +24,12 @@ public class FrontController extends HttpServlet {
     @Override
     public void init(ServletConfig config) throws ServletException {
         super.init(config);
-        Container.find(QuestLoader.class).load("quests/grimoire.json");
-        Container.find(QuestLoader.class).load("quests/bookseller.json");
+        QuestLoader questLoader = Container.find(QuestLoader.class);
+        questLoader.load("quests/grimoire.json");
+        questLoader.load("quests/bookseller.json");
         log.info("Quests loaded");
     }
+
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {

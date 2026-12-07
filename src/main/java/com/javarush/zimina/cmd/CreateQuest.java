@@ -27,6 +27,6 @@ public class CreateQuest implements Command {
             return Go.CREATE_QUEST + "?error=empty";
         }
         Long questId = questService.create(name.trim(), description, user.getId());
-        return Go.EDIT_QUEST + "?questId=" + questId;
+        return Go.EDIT_QUEST + "?" + Key.QUEST_ID + "=" + questId;
     }
 }

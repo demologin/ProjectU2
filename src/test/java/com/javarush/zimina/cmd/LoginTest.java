@@ -57,4 +57,26 @@ class LoginTest {
         assertEquals(Go.LOGIN + "?error=wrong", redirect);
         verify(session, never()).setAttribute(anyString(), any());
     }
+
+    @Test
+    void unknownLoginReturnsToLogin() {
+        when(request.getParameter(Key.LOGIN)).thenReturn("unknown-user");
+        when(request.getParameter(Key.PASSWORD)).thenReturn("secret");
+
+        String redirect = login.doPost(request);
+
+        assertEquals(Go.LOGIN + "?error=wrong", redirect);
+        verify(session, never()).setAttribute(anyString(), any());
+    }
+
+    @Test
+    void emptyFieldsReturnToLogin() {
+        when(request.getParameter(Key.LOGIN)).thenReturn("");
+        when(request.getParameter(Key.PASSWORD)).thenReturn("");
+
+        String redirect = login.doPost(request);
+
+        assertEquals(Go.LOGIN + "?error=wrong", redirect);
+        verify(session, never()).setAttribute(anyString(), any());
+    }
 }

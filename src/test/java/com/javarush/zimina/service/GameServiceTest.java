@@ -72,7 +72,7 @@ class GameServiceTest {
     void wrongAnswerIndexThrows() {
         Question first = gameService.start(1L);
 
-        assertThrows(IndexOutOfBoundsException.class,
+        assertThrows(IllegalArgumentException.class,
                 () -> gameService.move(first.getId(), 5));
     }
 }

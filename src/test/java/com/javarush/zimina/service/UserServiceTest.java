@@ -1,15 +1,12 @@
 package com.javarush.zimina.service;
 
+import at.favre.lib.crypto.bcrypt.BCrypt;
 import com.javarush.zimina.entity.User;
 import com.javarush.zimina.repository.UserRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 class UserServiceTest {
 
@@ -39,6 +36,7 @@ class UserServiceTest {
         User user = userService.login("maria", "secret");
 
         assertNotNull(user);
+        assertNotEquals("secret", user.getPassword());
         assertEquals("maria", user.getLogin());
     }
 
@@ -61,5 +59,11 @@ class UserServiceTest {
         User user = userService.login("maria", "secret");
 
         assertNotNull(user.getId());
+    }
+    @Test
+    void demoAdminCanLogin() {
+        assertNotNull(userService.login("Anna", "123"));
+        assertNotNull(userService.login("Ilon", "Qwerty"));
+        assertNotNull(userService.login("Daniel", "321"));
     }
 }

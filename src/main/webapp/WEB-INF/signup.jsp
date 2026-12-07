@@ -9,6 +9,9 @@
 <c:if test="${param.error == 'empty'}">
     <p>Логин и пароль не могут быть пустыми.</p>
 </c:if>
+<c:if test="${param.error == 'passwordTooLong'}">
+    <p>Пароль слишком длинный. Введите более короткий пароль.</p>
+</c:if>
 
 <form method="post" action="signup">
     <p><label for="login">Логин</label><input id="login" name="login" type="text" required></p>

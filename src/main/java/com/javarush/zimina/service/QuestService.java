@@ -45,6 +45,10 @@ public class QuestService {
     }
 
     public void addQuestion(Long questId, String title, String text, GameState state) {
+        Quest quest = questRepository.findById(questId);
+        if(quest == null) {
+            return;
+        }
         Question question = new Question();
         question.setTitle(title);
         question.setText(text);
@@ -52,10 +56,10 @@ public class QuestService {
         question.setQuestId(questId);
         questionRepository.save(question);
 
-        Quest quest = questRepository.findById(questId);
         if (quest.getStartQuestionId() == null) {
             quest.setStartQuestionId(question.getId());
         }
+            log.info("Question {} added to quest {}", question.getId(), questId);
     }
 
     public void addAnswer(Long questId, Long questionId, String text, Long nextQuestionId) {
@@ -63,6 +67,8 @@ public class QuestService {
         Question next = findOwnQuestion(questId, nextQuestionId);
         if (question != null && next != null) {
             question.getAnswers().add(new Answer(null, text, nextQuestionId));
+            log.info("Answer added to question {} in quest {}, leading to question {}",
+                    questionId, questId, nextQuestionId);
         }
     }
 
@@ -70,6 +76,8 @@ public class QuestService {
         Question question = findOwnQuestion(questId, questionId);
         if (question != null && answerIndex >= 0 && answerIndex < question.getAnswers().size()) {
             question.getAnswers().remove(answerIndex);
+            log.info("Answer at index {} removed from question {} in quest {}",
+                    answerIndex, questionId, questId);
         }
     }
 
@@ -80,13 +88,22 @@ public class QuestService {
         questionRepository.delete(questionId);
 
         List<Question> rest = questionRepository.findByQuestId(questId);
-        for (Question question : rest) {
-            question.getAnswers().removeIf(answer -> Objects.equals(answer.getNextQuestionId(), questionId));
-        }
+        removeAnswersLeadingToQuestion(questionId, rest);
 
+        updateStartQuestionAfterDeletion(questId, questionId, rest);
+        log.info("Question {} deleted from quest {}", questionId, questId);
+    }
+
+    private void updateStartQuestionAfterDeletion(Long questId, Long questionId, List<Question> rest) {
         Quest quest = questRepository.findById(questId);
         if (Objects.equals(quest.getStartQuestionId(), questionId)) {
-            quest.setStartQuestionId(rest.isEmpty() ? null : rest.get(0).getId());
+            quest.setStartQuestionId(rest.isEmpty() ? null : rest.getFirst().getId());
+        }
+    }
+
+    private static void removeAnswersLeadingToQuestion(Long questionId, List<Question> rest) {
+        for (Question question : rest) {
+            question.getAnswers().removeIf(answer -> Objects.equals(answer.getNextQuestionId(), questionId));
         }
     }
 

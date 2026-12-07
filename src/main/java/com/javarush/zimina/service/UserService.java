@@ -1,5 +1,6 @@
 package com.javarush.zimina.service;
 
+import at.favre.lib.crypto.bcrypt.BCrypt;
 import com.javarush.zimina.entity.Role;
 import com.javarush.zimina.entity.User;
 import com.javarush.zimina.repository.UserRepository;
@@ -18,7 +19,8 @@ public class UserService {
             log.warn("User with login {} already exists", login);
             return false;
         }
-        User user = new User(null, login, password, Role.USER);
+        String passwordHash = BCrypt.withDefaults().hashToString(12, password.toCharArray());
+        User user = new User(null, login, passwordHash, Role.USER);
         userRepository.save(user);
         log.info("User with login {} created", login);
         return true;
@@ -30,7 +32,10 @@ public class UserService {
             log.warn("User with login {} not found", login);
             return null;
         }
-        if (user.getPassword().equals(password)) {
+        BCrypt.Result passwordCheck = BCrypt.verifyer()
+                .verify(password.toCharArray(), user.getPassword());
+
+        if (passwordCheck.verified) {
             log.info("User {} logged in", login);
             return user;
         }

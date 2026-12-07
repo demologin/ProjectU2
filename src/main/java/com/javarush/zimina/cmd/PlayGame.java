@@ -24,22 +24,36 @@ public class PlayGame implements Command {
         HttpSession session = request.getSession();
         String questId = request.getParameter(Key.QUEST_ID);
         Question question;
+
         if (questId != null) {
-            question = gameService.start(Long.valueOf(questId));
-            if (question == null) {
-                return getView();
-            }
-            session.setAttribute(Key.QUEST_ID, Long.valueOf(questId));
+            question = startQuest(questId, session);
         } else {
-            Long questionId = (Long) session.getAttribute(Key.QUESTION_ID);
-            if (questionId == null) {
-                return getView();
-            }
-            question = gameService.getQuestion(questionId);
+            question = resumeQuest(session);
         }
+
+        if (question == null) {
+            return getView();
+        }
+
         session.setAttribute(Key.QUESTION_ID, question.getId());
         request.setAttribute(Key.QUESTION, question);
         return getView();
+    }
+
+    private Question resumeQuest(HttpSession session) {
+        Question question;
+        Long questionId = (Long) session.getAttribute(Key.QUESTION_ID);
+        question = questionId == null ? null : gameService.getQuestion(questionId);
+        return question;
+    }
+
+    private Question startQuest(String questId, HttpSession session) {
+        Long parsedQuestId = Long.valueOf(questId);
+        Question question = gameService.start(parsedQuestId);
+        if (question != null) {
+            session.setAttribute(Key.QUEST_ID, parsedQuestId);
+        }
+        return question;
     }
 
     @Override
@@ -49,7 +63,12 @@ public class PlayGame implements Command {
         if (questionId == null) {
             return Go.LIST_QUEST;
         }
-        int answerIndex = Integer.parseInt(request.getParameter(Key.ANSWER));
+        int answerIndex;
+        try {
+            answerIndex = Integer.parseInt(request.getParameter(Key.ANSWER));
+        } catch (NumberFormatException e) {
+            return Go.PLAY_GAME;
+        }
         Question next = gameService.move(questionId, answerIndex);
         session.setAttribute(Key.QUESTION_ID, next.getId());
 

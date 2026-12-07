@@ -21,10 +21,9 @@ public class EditQuest implements Command {
 
     @Override
     public String doGet(HttpServletRequest request) {
-        User user = (User) request.getSession().getAttribute(Key.USER);
-        Long questId = Long.valueOf(request.getParameter(Key.QUEST_ID));
-        if (!questService.canEdit(questId, user)) {
-            return getView();
+        Long questId = findEditableQuestId(request);
+        if (questId == null) {
+            return Go.LIST_QUEST;
         }
 
         List<Question> questions = questService.getQuestions(questId);
@@ -41,35 +40,65 @@ public class EditQuest implements Command {
 
     @Override
     public String doPost(HttpServletRequest request) {
-        User user = (User) request.getSession().getAttribute(Key.USER);
-        Long questId = Long.valueOf(request.getParameter(Key.QUEST_ID));
-        if (!questService.canEdit(questId, user)) {
+        Long questId = findEditableQuestId(request);
+        if (questId == null) {
             return Go.LIST_QUEST;
         }
 
         String action = request.getParameter(Key.ACTION);
         String text = request.getParameter(Key.TEXT);
 
-        if ("question".equals(action)) {
-            String title = request.getParameter(Key.TITLE);
-            GameState state = GameState.valueOf(request.getParameter(Key.STATE));
-            if (title != null && !title.isBlank()) {
-                questService.addQuestion(questId, title.trim(), text, state);
+        switch (action) {
+            case "deleteQuestion" -> {
+                Long questionId = Long.valueOf(request.getParameter(Key.QUESTION_ID));
+                questService.deleteQuestion(questId, questionId);
             }
-        } else if ("answer".equals(action)) {
-            Long questionId = Long.valueOf(request.getParameter(Key.QUESTION_ID));
-            Long next = Long.valueOf(request.getParameter(Key.NEXT));
-            if (text != null && !text.isBlank()) {
-                questService.addAnswer(questId, questionId, text.trim(), next);
+            case "deleteAnswer" -> {
+                Long questionId = Long.valueOf(request.getParameter(Key.QUESTION_ID));
+                int answerIndex = Integer.parseInt(request.getParameter(Key.ANSWER));
+                questService.deleteAnswer(questId, questionId, answerIndex);
             }
-        } else if ("deleteAnswer".equals(action)) {
-            Long questionId = Long.valueOf(request.getParameter(Key.QUESTION_ID));
-            int answerIndex = Integer.parseInt(request.getParameter(Key.ANSWER));
-            questService.deleteAnswer(questId, questionId, answerIndex);
-        } else if ("deleteQuestion".equals(action)) {
-            Long questionId = Long.valueOf(request.getParameter(Key.QUESTION_ID));
-            questService.deleteQuestion(questId, questionId);
+            case "answer" -> {
+                Long questionId = Long.valueOf(request.getParameter(Key.QUESTION_ID));
+                Long next = Long.valueOf(request.getParameter(Key.NEXT));
+                if (text != null && !text.isBlank()) {
+                    questService.addAnswer(questId, questionId, text.trim(), next);
+                }
+            }
+            case "question" -> {
+                String title = request.getParameter(Key.TITLE);
+                String stateName = request.getParameter(Key.STATE);
+                if (stateName == null) {
+                    return Go.EDIT_QUEST + "?" + Key.QUEST_ID + "=" + questId;
+                }
+                GameState state;
+                try {
+                    state = GameState.valueOf(stateName);
+                } catch (IllegalArgumentException e) {
+                    return Go.EDIT_QUEST + "?" + Key.QUEST_ID + "=" + questId;
+                }
+                if (title != null && !title.isBlank()) {
+                    questService.addQuestion(questId, title.trim(), text, state);
+                }
+            }
+            case null, default -> {
+            }
         }
         return Go.EDIT_QUEST + "?" + Key.QUEST_ID + "=" + questId;
+    }
+
+    private Long findEditableQuestId(HttpServletRequest request) {
+        User user = (User) request.getSession().getAttribute(Key.USER);
+        Long questId;
+        try {
+            questId = Long.valueOf(request.getParameter(Key.QUEST_ID));
+        } catch (NumberFormatException e) {
+            return null;
+        }
+
+        if (!questService.canEdit(questId, user)) {
+            return null;
+        }
+        return questId;
     }
 }

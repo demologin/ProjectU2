@@ -7,6 +7,7 @@ import lombok.extern.slf4j.Slf4j;
 
 import java.util.List;
 import java.util.Objects;
+import java.util.function.Predicate;
 
 @Slf4j
 public class StatisticsService {
@@ -22,15 +23,16 @@ public class StatisticsService {
     }
 
     public Stats forQuest(Long questId) {
-        List<GameResult> results = gameResultRepository.findAll().stream()
-                .filter(result -> Objects.equals(result.getQuestId(), questId))
-                .toList();
-        return toStats(results);
+        return calculateStats(result -> Objects.equals(result.getQuestId(), questId));
     }
 
     public Stats forUser(Long userId) {
+        return calculateStats(result -> Objects.equals(result.getUserId(), userId));
+    }
+
+    private Stats calculateStats(Predicate<GameResult> condition) {
         List<GameResult> results = gameResultRepository.findAll().stream()
-                .filter(result -> Objects.equals(result.getUserId(), userId))
+                .filter(condition)
                 .toList();
         return toStats(results);
     }

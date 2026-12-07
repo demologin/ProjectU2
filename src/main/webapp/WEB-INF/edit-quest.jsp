@@ -1,4 +1,5 @@
 <%@ page contentType="text/html;charset=UTF-8" %>
+<%@ page import="com.javarush.zimina.util.Key" %>
 <%@ include file="parts/header.jsp" %>
 
 <c:choose>
@@ -26,7 +27,7 @@
         </div>
 
         <c:if test="${not empty requestScope.questions}">
-            <p><a class="btn btn-outline" href="play-game?questId=${quest.id}">Сыграть в свой квест</a></p>
+            <p><a class="btn btn-outline" href="play-game?${Key.QUEST_ID}=${quest.id}">Сыграть в свой квест</a></p>
         </c:if>
 
         <h2 style="margin-top: 40px;">Главы и финалы</h2>
