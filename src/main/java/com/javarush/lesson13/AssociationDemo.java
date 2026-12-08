@@ -47,6 +47,12 @@ public class AssociationDemo {
             userInfo.setAddress("new Carl's address t="+System.currentTimeMillis());
 
             //todo add MANY TO MANY
+            System.out.printf(line, "MANY TO MANY");
+            Collection<Quest> questsInGame = user.getQuestsInGame();
+            System.out.println("Many to Many, User play Quests (In Game)=" + questsInGame);
+            Collection<User> users = quest.getUsers();
+            System.out.println("Many to Many, Quest Players (In Game)=" + users);
+
 
             transaction.commit();
         } catch (Exception e) {

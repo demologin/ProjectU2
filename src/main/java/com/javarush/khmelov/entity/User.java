@@ -14,8 +14,8 @@ import java.util.Objects;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-@ToString(exclude = {"quests", "games"})
 @Table(name = "users")
+@ToString(exclude = {"quests", "games"})
 @NamedQueries({
         @NamedQuery(name = User.GET_ALL, query = "select u from User u"),
         @NamedQuery(name = User.GET_BETWEEN, query = "select u from User u where u.id between :minId and :maxId"),
@@ -37,15 +37,37 @@ public class User implements AbstractEntity {
     @Enumerated(EnumType.STRING)
     private Role role;
 
-    @OneToMany(cascade = CascadeType.ALL)
-    @JoinColumn(name = "users_id")
+    @OneToOne(mappedBy = "user")
+    UserInfo userInfo;
+
+    @OneToMany(mappedBy = "author")
     private final Collection<Quest> quests = new ArrayList<>();
 
-    @OneToOne(cascade = CascadeType.ALL, mappedBy = "user")
-    private UserInfo userInfo;
+    @ManyToMany
+    @JoinTable(
+            name = "game",
+            joinColumns = @JoinColumn(
+                    name = "quest_id",
+                    referencedColumnName = "id"),
+            inverseJoinColumns = @JoinColumn(name = "users_id",
+                    referencedColumnName = "id")
+    )
+    Collection<Quest> questsInGame = new ArrayList<>();
 
-    @Transient
+
+    public void addQuest(Quest quest) {
+        quest.setAuthor(this);
+        quests.add(quest);
+    }
+
+    @OneToMany
+    @JoinColumn(name = "users_id")
     private final Collection<Game> games = new ArrayList<>();
+
+    public void addGames(Game game) {
+        game.setUserId(this.getId());
+        games.add(game);
+    }
 
     public String getImage() { //TODO move to DTO
         return "user-" + id;
@@ -54,14 +76,14 @@ public class User implements AbstractEntity {
 
     @Override
     public boolean equals(Object o) {
-        if (o == null || !this.getClass().equals(Hibernate.getClass(o))) return false;
-
+        if (this == o) return true;
+        if (o == null || getClass() != Hibernate.getClass(o)) return false;
         User user = (User) o;
-        return Objects.equals(getId(), user.getId());
+        return Objects.equals(id, user.id);
     }
 
     @Override
     public int hashCode() {
-        return this.getClass().hashCode();
+        return 42;
     }
 }

@@ -22,6 +22,7 @@ public class SessionCreator implements AutoCloseable {
                 .addAnnotatedClass(Quest.class)
                 .addAnnotatedClass(Question.class)
                 .addAnnotatedClass(Answer.class)
+                .addAnnotatedClass(Game.class)
                 //v2 .addAttributeConverter(PasswordConverter.class, true)
                 //v3 .addAttributeConverter(PasswordConverter.class, false)
                 .buildSessionFactory();

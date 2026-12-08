@@ -12,7 +12,9 @@ import java.util.Collection;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
+@ToString(exclude = {"questions", "author", "users", "text"})
 public class Quest implements AbstractEntity {
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -21,14 +23,17 @@ public class Quest implements AbstractEntity {
 
     private String text;
 
-    @ManyToOne(optional = false, fetch = FetchType.EAGER)
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "users_id")
     private User author;
 
+    @Column(name = "start_question_id")
     private Long startQuestionId;
 
-    @OneToMany(cascade = CascadeType.ALL)
-    @JoinColumn(name = "quest_id")
+    @OneToMany(mappedBy = "questId")
     private final Collection<Question> questions = new ArrayList<>();
+
+    @ManyToMany(mappedBy = "questsInGame")
+    private Collection<User> users;
 
 }
