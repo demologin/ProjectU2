@@ -2,6 +2,9 @@ package com.javarush.khmelov.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
+import org.hibernate.annotations.BatchSize;
+import org.hibernate.annotations.Fetch;
+import org.hibernate.annotations.FetchMode;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -26,7 +29,8 @@ public class Question implements AbstractEntity {
     @Enumerated(EnumType.STRING)
     private GameState gameState;
 
-    @Transient
+    @OneToMany
+    @JoinColumn(name = "question_id")
     private final Collection<Answer> answers = new ArrayList<>();
 
     public String getImage() {

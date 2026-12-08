@@ -14,6 +14,7 @@ public class Answer implements AbstractEntity {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Column(name = "question_id")
     private Long questionId;
 
     private String text;

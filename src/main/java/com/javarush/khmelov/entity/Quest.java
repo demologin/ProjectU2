@@ -2,6 +2,8 @@ package com.javarush.khmelov.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
+import org.hibernate.annotations.Fetch;
+import org.hibernate.annotations.FetchMode;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -23,6 +25,7 @@ public class Quest implements AbstractEntity {
 
     private String text;
 
+    @Fetch(FetchMode.JOIN)
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "users_id")
     private User author;
@@ -30,6 +33,7 @@ public class Quest implements AbstractEntity {
     @Column(name = "start_question_id")
     private Long startQuestionId;
 
+    @Fetch(FetchMode.SUBSELECT)
     @OneToMany(mappedBy = "questId")
     private final Collection<Question> questions = new ArrayList<>();
 
