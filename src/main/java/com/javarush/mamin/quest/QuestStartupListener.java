@@ -1,4 +1,4 @@
-package com.javarush.khmelov.quest;
+package com.javarush.mamin.quest;
 
 import javax.servlet.ServletContextEvent;
 import javax.servlet.ServletContextListener;

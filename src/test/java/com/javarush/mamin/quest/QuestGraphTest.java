@@ -1,4 +1,4 @@
-package com.javarush.khmelov.quest;
+package com.javarush.mamin.quest;
 
 import org.junit.jupiter.api.Test;
 
