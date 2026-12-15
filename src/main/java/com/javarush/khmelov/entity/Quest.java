@@ -9,6 +9,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 
 
+
 @FetchProfile(name = Quest.LAZY_QUESTIONS_AND_JOIN_AUTHOR_FETCH,
         fetchOverrides = {
                 @FetchProfile.FetchOverride(

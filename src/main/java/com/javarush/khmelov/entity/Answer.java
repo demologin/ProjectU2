@@ -2,8 +2,7 @@ package com.javarush.khmelov.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
-import org.hibernate.annotations.Cache;
-import org.hibernate.annotations.CacheConcurrencyStrategy;
+import org.hibernate.annotations.BatchSize;
 
 @Entity
 @Getter
@@ -11,9 +10,9 @@ import org.hibernate.annotations.CacheConcurrencyStrategy;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
+@BatchSize(size = 2)
 @ToString
 @Cacheable
-@Cache(usage = CacheConcurrencyStrategy.READ_WRITE)
 public class Answer implements AbstractEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -25,6 +24,4 @@ public class Answer implements AbstractEntity {
     private String text;
 
     private Long nextQuestionId;
-
-    //equals & hashcode
 }

@@ -1,66 +1,49 @@
 package com.javarush.khmelov.config;
 
 import com.javarush.khmelov.entity.*;
-import com.javarush.lesson12.hibernate.Person;
+import lombok.SneakyThrows;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
-import org.hibernate.Transaction;
 import org.hibernate.boot.model.naming.CamelCaseToUnderscoresNamingStrategy;
 import org.hibernate.cfg.Configuration;
 
-public class SessionCreator implements AutoCloseable {
+import java.io.Closeable;
+
+public class SessionCreator implements Closeable {
+
     private final SessionFactory sessionFactory;
 
     public SessionCreator() {
-        sessionFactory = new Configuration()
-                .configure()
-                .setPhysicalNamingStrategy(new CamelCaseToUnderscoresNamingStrategy())
-                .addAnnotatedClass(Person.class)
-                //associations
-                .addAnnotatedClass(User.class)
-                .addAnnotatedClass(UserInfo.class)
-                .addAnnotatedClass(Quest.class)
-                .addAnnotatedClass(Question.class)
-                .addAnnotatedClass(Answer.class)
-                .addAnnotatedClass(Game.class)
-                //v2 .addAttributeConverter(PasswordConverter.class, true)
-                //v3 .addAttributeConverter(PasswordConverter.class, false)
-                .buildSessionFactory();
+        this(new ApplicationProperties());
+    }
 
-        // configuration.configure("hibernate.cfg.xml");
-        // configuration.configure(new File("path/to/hibernate.cfg.xml"));
-        // configuration.configure(SessionCreator.class.getResource("/hibernate.cfg.xml"));
-        // configuration.addResource("User.hbm.xml");
-        // configuration.addPackage("com.example.model");
-        // configuration.setProperty("hibernate.connection.url", "jdbc:postgresql://localhost:5432/db");
-        // configuration.setProperties(properties);
-        // Properties properties = configuration.getProperties();
-
+    @SneakyThrows
+    public SessionCreator(ApplicationProperties applicationProperties) {
+        Configuration configuration = new Configuration();        //1. hibernate.properties
+        // configuration.configure();                             //2. hibernate.cfg.xml
+        // Properties properties = configuration.getProperties(); //3.1 prepare for read
+        // properties.load(SessionFactory.class.getResourceAsStream("/application.properties")); //3.2 your
+        // configuration.addProperties(properties);               //3.3 application.properties
+        // configuration.add????Resource()                        //and 100500 other ways
+        configuration.addProperties(applicationProperties); //use 3.3 - my ApplicationProperties
+        configuration.addAnnotatedClass(User.class);
+        configuration.addAnnotatedClass(Quest.class);
+        configuration.addAnnotatedClass(Question.class);
+        configuration.addAnnotatedClass(Answer.class);
+        configuration.addAnnotatedClass(Game.class);
+        configuration.addAnnotatedClass(UserInfo.class);
+        configuration.setPhysicalNamingStrategy(new CamelCaseToUnderscoresNamingStrategy());
+        sessionFactory = configuration.buildSessionFactory();
     }
 
     public Session getSession() {
         return sessionFactory.openSession();
     }
 
+
     @Override
     public void close() {
         sessionFactory.close();
     }
 
-    public static void main(String[] args) {
-        SessionCreator sessionCreator = new SessionCreator();
-        try (sessionCreator) {
-            Session session = sessionCreator.getSession();
-            Transaction transaction = session.beginTransaction();
-            try (session) {
-                User user = session.find(User.class, 1L);
-                System.out.println(user);
-                transaction.commit();
-            } catch (Exception e) {
-                transaction.rollback();
-            }
-        } catch (Exception e) {
-            throw new RuntimeException(e);
-        }
-    }
 }

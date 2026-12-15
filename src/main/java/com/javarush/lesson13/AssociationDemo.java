@@ -1,5 +1,6 @@
 package com.javarush.lesson13;
 
+import com.javarush.khmelov.config.ApplicationProperties;
 import com.javarush.khmelov.config.Config;
 import com.javarush.khmelov.config.LiqubaseInit;
 import com.javarush.khmelov.config.SessionCreator;
@@ -71,7 +72,9 @@ public class AssociationDemo {
             AnswerRepository answerRepository = new AnswerRepository(sessionCreator);
             UserService userService = new UserService(userRepository);
             QuestService questService = new QuestService(userRepository, questRepository, questionRepository, answerRepository);
-            Config config = new Config(userService, questService, new LiqubaseInit());
+            ApplicationProperties applicationProperties = new ApplicationProperties();
+            LiqubaseInit liqubaseInit = new LiqubaseInit(applicationProperties);
+            Config config = new Config(userService, questService, liqubaseInit);
             config.fillEmptyRepository();
             sessionCreator.getSession().close();
         }

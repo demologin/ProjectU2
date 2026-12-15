@@ -2,9 +2,8 @@ package com.javarush.khmelov.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
-import org.hibernate.annotations.BatchSize;
-import org.hibernate.annotations.Fetch;
-import org.hibernate.annotations.FetchMode;
+import org.hibernate.annotations.Cache;
+import org.hibernate.annotations.CacheConcurrencyStrategy;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -16,7 +15,13 @@ import java.util.Collection;
 @NoArgsConstructor
 @AllArgsConstructor
 @ToString(exclude = "answers")
+@Cacheable
+@Cache(
+        usage = CacheConcurrencyStrategy.READ_ONLY,
+        region = "MyQuestion"
+)
 public class Question implements AbstractEntity {
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -29,8 +34,9 @@ public class Question implements AbstractEntity {
     @Enumerated(EnumType.STRING)
     private GameState gameState;
 
-    @OneToMany
-    @JoinColumn(name = "question_id")
+    @OneToMany(mappedBy = "questionId")
+
+    //@Fetch(value = FetchMode.SUBSELECT)
     private final Collection<Answer> answers = new ArrayList<>();
 
     public String getImage() {

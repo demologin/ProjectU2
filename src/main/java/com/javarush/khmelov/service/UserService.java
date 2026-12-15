@@ -3,18 +3,15 @@ package com.javarush.khmelov.service;
 import com.javarush.khmelov.entity.User;
 import com.javarush.khmelov.exception.AppException;
 import com.javarush.khmelov.repository.Repository;
-import com.javarush.khmelov.repository.UserRepository;
+import lombok.AllArgsConstructor;
 
 import java.util.Collection;
 import java.util.Optional;
 
+@AllArgsConstructor
 public class UserService {
 
     private final Repository<User> userRepository;
-
-    public UserService(Repository<User>  userRepository) {
-        this.userRepository = userRepository;
-    }
 
     public void create(User user) {
         User loginPattern = User.builder().login(user.getLogin()).build();

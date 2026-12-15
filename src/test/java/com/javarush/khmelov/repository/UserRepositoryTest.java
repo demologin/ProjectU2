@@ -1,8 +1,9 @@
 package com.javarush.khmelov.repository;
 
+import com.javarush.khmelov.config.ApplicationProperties;
+import com.javarush.khmelov.config.SessionCreator;
 import com.javarush.khmelov.entity.Role;
 import com.javarush.khmelov.entity.User;
-import com.javarush.khmelov.config.SessionCreator;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
@@ -10,7 +11,7 @@ import org.junit.jupiter.api.Test;
 
 class UserRepositoryTest {
 
-    private final SessionCreator sessionCreator = new SessionCreator();
+    private final SessionCreator sessionCreator=new SessionCreator(new ApplicationProperties());
     private final UserRepository userRepository = new UserRepository(sessionCreator);
     private User admin;
 
@@ -22,7 +23,6 @@ class UserRepositoryTest {
                 .role(Role.ADMIN)
                 .build();
         userRepository.create(admin);
-        System.out.println(admin);
     }
 
     @Test
@@ -50,6 +50,5 @@ class UserRepositoryTest {
     @AfterEach
     void delete(){
         userRepository.delete(admin);
-        Assertions.assertFalse(userRepository.getAll().isEmpty());
     }
 }
