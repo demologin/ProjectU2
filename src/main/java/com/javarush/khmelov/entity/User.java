@@ -15,7 +15,7 @@ import java.util.Objects;
 @NoArgsConstructor
 @AllArgsConstructor
 @Table(name = "users")
-@ToString(exclude = {"quests", "games"})
+@ToString(exclude = {"quests", "games", "questsInGame"})
 @NamedQueries({
         @NamedQuery(name = User.GET_ALL, query = "select u from User u"),
         @NamedQuery(name = User.GET_BETWEEN, query = "select u from User u where u.id between :minId and :maxId"),
