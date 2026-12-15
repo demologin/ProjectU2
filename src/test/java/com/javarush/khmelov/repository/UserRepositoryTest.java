@@ -4,6 +4,7 @@ import com.javarush.khmelov.config.ApplicationProperties;
 import com.javarush.khmelov.config.SessionCreator;
 import com.javarush.khmelov.entity.Role;
 import com.javarush.khmelov.entity.User;
+import com.javarush.khmelov.entity.UserInfo;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
@@ -17,12 +18,14 @@ class UserRepositoryTest {
 
     @BeforeEach
     void createAdmin() {
+        sessionCreator.beginTransactional();
         admin = User.builder()
                 .login("testAdmin")
                 .password("testPassword")
                 .role(Role.ADMIN)
                 .build();
         userRepository.create(admin);
+        sessionCreator.endTransactional();
     }
 
     @Test
@@ -49,6 +52,8 @@ class UserRepositoryTest {
 
     @AfterEach
     void delete(){
+        sessionCreator.beginTransactional();
         userRepository.delete(admin);
+        sessionCreator.endTransactional();
     }
 }

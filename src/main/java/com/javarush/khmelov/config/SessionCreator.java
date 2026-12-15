@@ -8,40 +8,75 @@ import org.hibernate.boot.model.naming.CamelCaseToUnderscoresNamingStrategy;
 import org.hibernate.cfg.Configuration;
 
 import java.io.Closeable;
+import java.util.concurrent.atomic.AtomicInteger;
 
 public class SessionCreator implements Closeable {
 
     private final SessionFactory sessionFactory;
+    private final ThreadLocal<AtomicInteger> levelBox = new ThreadLocal<>();
+    private final ThreadLocal<Session> sessionBox = new ThreadLocal<>();
 
     public SessionCreator() {
-        this(new ApplicationProperties());
+        this(NanoSpring.find(ApplicationProperties.class));
     }
 
     @SneakyThrows
     public SessionCreator(ApplicationProperties applicationProperties) {
-        Configuration configuration = new Configuration();        //1. hibernate.properties
-        // configuration.configure();                             //2. hibernate.cfg.xml
-        // Properties properties = configuration.getProperties(); //3.1 prepare for read
-        // properties.load(SessionFactory.class.getResourceAsStream("/application.properties")); //3.2 your
-        // configuration.addProperties(properties);               //3.3 application.properties
-        // configuration.add????Resource()                        //and 100500 other ways
-        configuration.addProperties(applicationProperties); //use 3.3 - my ApplicationProperties
+        Configuration configuration = new Configuration();
+        configuration.addProperties(applicationProperties);
         configuration.addAnnotatedClass(User.class);
+        configuration.addAnnotatedClass(UserInfo.class);
         configuration.addAnnotatedClass(Quest.class);
         configuration.addAnnotatedClass(Question.class);
         configuration.addAnnotatedClass(Answer.class);
         configuration.addAnnotatedClass(Game.class);
-        configuration.addAnnotatedClass(UserInfo.class);
         configuration.setPhysicalNamingStrategy(new CamelCaseToUnderscoresNamingStrategy());
         sessionFactory = configuration.buildSessionFactory();
     }
 
     public Session getSession() {
-        return sessionFactory.openSession();
+        return sessionBox.get() == null || !sessionBox.get().isOpen()
+                ? sessionFactory.openSession()
+                : sessionBox.get();
+    }
+
+    public void beginTransactional() {
+        if (levelBox.get() == null) {
+            levelBox.set(new AtomicInteger(0));
+        }
+        AtomicInteger level = levelBox.get();
+        if (level.getAndIncrement() == 0) {
+            Session session = sessionFactory.openSession();
+            sessionBox.set(session);
+            session.beginTransaction();
+        }
+        log(level.get(), "begin level: ");
     }
 
 
-    @Override
+    public void endTransactional() {
+        AtomicInteger level = levelBox.get();
+        Session session = sessionBox.get();
+        log(level.get(), "end level: ");
+        if (level.decrementAndGet() == 0) {
+            try {
+                session.getTransaction().commit();
+            } catch (RuntimeException e) {
+                session.getTransaction().rollback();
+                throw e;
+            }
+            finally {
+                session.close();
+            }
+        }
+    }
+
+    private void log(int level, String message) {
+        String simpleName = Thread.currentThread().getStackTrace()[4].toString();
+        System.out.println("\t".repeat(level) + message + level + " from " + simpleName);
+        System.out.flush();
+    }
+
     public void close() {
         sessionFactory.close();
     }
