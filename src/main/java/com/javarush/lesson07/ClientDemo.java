@@ -1,6 +1,6 @@
 package com.javarush.lesson07;
 
-import com.javarush.khmelov.entity.Role;
+import com.javarush.khmelov.dto.Role;
 
 import java.sql.*;
 import java.util.ArrayList;

@@ -1,6 +1,6 @@
 package com.javarush.lesson10;
 
-import com.javarush.khmelov.entity.Role;
+import com.javarush.khmelov.dto.Role;
 import com.javarush.khmelov.entity.User;
 import com.javarush.khmelov.repository.Repository;
 import com.javarush.khmelov.config.SessionCreator;
