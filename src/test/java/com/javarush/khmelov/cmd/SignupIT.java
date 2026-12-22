@@ -10,9 +10,6 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 
-import java.util.Collection;
-import java.util.stream.Collectors;
-
 class SignupIT extends BaseIT {
 
     private final Signup signup = NanoSpring.find(Signup.class);

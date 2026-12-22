@@ -6,8 +6,8 @@ import org.hibernate.Session;
 import org.hibernate.Transaction;
 import org.hibernate.stat.SessionStatistics;
 
-import static com.javarush.khmelov.entity.Role.GUEST;
-import static com.javarush.khmelov.entity.Role.USER;
+import static com.javarush.khmelov.dto.Role.GUEST;
+import static com.javarush.khmelov.dto.Role.USER;
 
 public class HibernateStateDemo {
     public static void main(String[] args) {

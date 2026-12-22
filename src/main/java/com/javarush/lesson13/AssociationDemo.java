@@ -7,6 +7,8 @@ import com.javarush.khmelov.config.SessionCreator;
 import com.javarush.khmelov.entity.Quest;
 import com.javarush.khmelov.entity.User;
 import com.javarush.khmelov.entity.UserInfo;
+import com.javarush.khmelov.mapping.Dto;
+import com.javarush.khmelov.mapping.DtoImpl;
 import com.javarush.khmelov.repository.AnswerRepository;
 import com.javarush.khmelov.repository.QuestRepository;
 import com.javarush.khmelov.repository.QuestionRepository;
@@ -15,6 +17,7 @@ import com.javarush.khmelov.service.QuestService;
 import com.javarush.khmelov.service.UserService;
 import org.hibernate.Session;
 import org.hibernate.Transaction;
+import org.mapstruct.factory.Mappers;
 
 import java.lang.reflect.Proxy;
 import java.util.Collection;
@@ -70,8 +73,9 @@ public class AssociationDemo {
             QuestRepository questRepository = new QuestRepository(sessionCreator);
             QuestionRepository questionRepository = new QuestionRepository(sessionCreator);
             AnswerRepository answerRepository = new AnswerRepository(sessionCreator);
-            UserService userService = new UserService(userRepository);
-            QuestService questService = new QuestService(userRepository, questRepository, questionRepository, answerRepository);
+            Dto dto = Mappers.getMapper(Dto.class);
+            UserService userService = new UserService(userRepository, dto);
+            QuestService questService = new QuestService(userRepository, questRepository, questionRepository, answerRepository, dto);
             ApplicationProperties applicationProperties = new ApplicationProperties();
             LiqubaseInit liqubaseInit = new LiqubaseInit(applicationProperties);
             Config config = new Config(userService, questService, liqubaseInit);
