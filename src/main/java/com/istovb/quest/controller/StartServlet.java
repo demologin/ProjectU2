@@ -24,7 +24,6 @@ public class StartServlet extends HttpServlet {
         session.setAttribute(Constants.PLAYER_NAME, playerName != null && !playerName.isBlank() ? playerName.trim() : "Игрок");
         session.setAttribute(Constants.GAMES_PLAYED, 0);
         session.setAttribute(Constants.CURRENT_STEP, QuestEngine.START);
-        session.setAttribute(Constants.QUEST_ENGINE, engine);
         resp.sendRedirect("game");
     }
 }

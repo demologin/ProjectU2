@@ -17,7 +17,9 @@ public class GameServlet extends HttpServlet {
         HttpSession session = req.getSession();
         String step = (String) session.getAttribute(Constants.CURRENT_STEP);
         if (step == null) {
+            // Игрок пришёл напрямую, минуя /start
             session.setAttribute(Constants.CURRENT_STEP, QuestEngine.START);
+            session.setAttribute(Constants.GAMES_PLAYED, 0);
             step = QuestEngine.START;
         }
 
@@ -44,7 +46,21 @@ public class GameServlet extends HttpServlet {
         if (currentStep == null) currentStep = QuestEngine.START;
 
         String nextStep = engine.getNextStep(currentStep, answer);
+        if (nextStep == null) {
+            // Незнакомый или пустой ответ — остаёмся на текущем шаге
+            resp.sendRedirect("game");
+            return;
+        }
+
         session.setAttribute(Constants.CURRENT_STEP, nextStep);
+
+        // Счётчик растёт один раз — в момент попадания на финал,
+        // а не при каждом обновлении страницы результата
+        if (engine.isFinal(nextStep)) {
+            Integer gamesPlayed = (Integer) session.getAttribute(Constants.GAMES_PLAYED);
+            session.setAttribute(Constants.GAMES_PLAYED, gamesPlayed == null ? 1 : gamesPlayed + 1);
+        }
+
         resp.sendRedirect("game");
     }
 }

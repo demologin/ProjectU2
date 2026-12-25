@@ -25,11 +25,9 @@ public class ResultServlet extends HttpServlet {
         data.setPlayerName((String) session.getAttribute(Constants.PLAYER_NAME));
         data.setResultText(engine.getResultText(step));
 
-        int gamesPlayed = (int) session.getAttribute(Constants.GAMES_PLAYED);
-        gamesPlayed++;
-        session.setAttribute(Constants.GAMES_PLAYED, gamesPlayed);
-        data.setGamesPlayed(gamesPlayed);
-        data.setIsWin(engine.isWin(step));
+        Integer gamesPlayed = (Integer) session.getAttribute(Constants.GAMES_PLAYED);
+        data.setGamesPlayed(gamesPlayed == null ? 0 : gamesPlayed);
+        data.setWin(engine.isWin(step));
 
         req.setAttribute("pageData", data);
         req.getRequestDispatcher("/WEB-INF/jsp/result.jsp").forward(req, resp);

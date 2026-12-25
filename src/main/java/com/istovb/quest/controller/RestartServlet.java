@@ -1,5 +1,6 @@
 package com.istovb.quest.controller;
 
+import com.istovb.quest.model.QuestEngine;   // <-- добавлен импорт
 import com.istovb.quest.util.Constants;
 
 import jakarta.servlet.ServletException;
