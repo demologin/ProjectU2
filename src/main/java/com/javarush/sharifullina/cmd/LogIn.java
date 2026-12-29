@@ -26,13 +26,13 @@ public class LogIn implements Command {
         if (user == null) {
             HelperRequest.setError(request, "Неправильный логин или пароль");
             log.info("Неправильный логин или пароль");
-            return getView();
+            return "redirect:" + getView();
         } else {
             Long id = user.getId();
             session.setAttribute(Constant.USER_ID, id);
             session.setAttribute(Constant.ROLE, user.getRole());
         }
-        return Go.HOME;
+        return "redirect:" + Go.HOME;
     }
 }
 

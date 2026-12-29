@@ -39,12 +39,27 @@ public class User implements EntityID {
         return this.stats;
     }
 
-    public void addWinScore() {
+    private void addWinScore() {
         score++;
     }
 
-    public void addLossScore() {
+    private void addLossScore() {
         score--;
+    }
+
+    public void finishRound(Quest quest, boolean isWin) {
+        WinLossCounter currentCounter = getStats()
+                .computeIfAbsent(quest, k -> new WinLossCounter(0, 0));
+
+        if (isWin) {
+            getStats().put(quest, currentCounter.addWin());
+            addWinScore();
+        } else {
+            getStats().put(quest, currentCounter.addLoss());
+            addLossScore();
+        }
+
+        gameMap.remove(quest);
     }
 }
 

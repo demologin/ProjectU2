@@ -1,7 +1,6 @@
 package com.javarush.sharifullina.cmd;
 
 import com.javarush.sharifullina.entity.Role;
-import com.javarush.sharifullina.entity.User;
 import com.javarush.sharifullina.service.UserService;
 import com.javarush.sharifullina.utils.Constant;
 import com.javarush.sharifullina.utils.Go;
@@ -25,36 +24,35 @@ public class SignUp implements Command {
         String passwordFirst = request.getParameter(Constant.PASSWORD_FIRST);
         String passwordSecond = request.getParameter(Constant.PASSWORD_SECOND);
 
-        if (passwordFirst.isEmpty() || passwordSecond.isEmpty()||login.isEmpty()) {
+        if (isBlank(passwordFirst) || isBlank(passwordSecond) || isBlank(login)) {
             HelperRequest.setError(request, "Заполните поля");
             log.info("Отправлены пустые поля");
-            return Go.SIGN_UP;
+            return "redirect:" + Go.SIGN_UP;
         }
 
-        if (userService.isRepeatLogin(login)) {
+        if (userService.existsByLogin(login)) {
             HelperRequest.setError(request, "Логин уже существует");
             log.info("Введен существующий логин");
-            return Go.SIGN_UP;
+            return "redirect:" + Go.SIGN_UP;
         }
 
         if (!passwordFirst.equals(passwordSecond)) {
             HelperRequest.setError(request, "Введены разные пароли");
             log.info("Введены разные пароли");
-            return Go.SIGN_UP;
+            return "redirect:" +  Go.SIGN_UP;
         }
 
-        User user = User.builder()
-                .login(login)
-                .password(passwordFirst)
-                .role(Role.USER)
-                .build();
-
-        Long id = userService.createUser(user);
+        Long id = userService.createUser(login, passwordFirst);
         session.setAttribute("userId", id);
         session.setAttribute("role", Role.USER);
 
-        return Go.PRIVATE_PROFILE_EDIT;
+        return "redirect:" + Go.PRIVATE_PROFILE_EDIT;
     }
+
+    private boolean isBlank(String value) {
+        return value == null || value.isBlank();
+    }
+
 }
 
 

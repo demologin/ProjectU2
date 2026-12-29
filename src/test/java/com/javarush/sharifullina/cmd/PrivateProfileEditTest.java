@@ -92,7 +92,7 @@ class PrivateProfileEditTest {
 
         String view = privateProfileEdit.doPost(request);
 
-        assertEquals("private-profile-edit", view);
+        assertEquals("redirect:" + privateProfileEdit.getView(), view);
         assertEquals(LocalDate.of(1995, 5, 15), user.getBirthday());
         assertEquals(Role.ADMIN, user.getRole());
         assertEquals("Мария", user.getName());
@@ -119,7 +119,7 @@ class PrivateProfileEditTest {
 
         String view = privateProfileEdit.doPost(request);
 
-        assertEquals("private-profile-edit", view);
+        assertEquals("redirect:" + privateProfileEdit.getView(), view);
         assertNull(user.getBirthday());
         verify(userService).updateUser(user);
     }
@@ -130,7 +130,7 @@ class PrivateProfileEditTest {
 
         String view = privateProfileEdit.doPost(request);
 
-        assertEquals("private-profile-edit", view);
+        assertEquals("redirect:" + privateProfileEdit.getView(), view);
         verify(session).setAttribute(anyString(), eq("Поля 'birthday' не существует"));
         verifyNoInteractions(userService);
         verifyNoInteractions(imageService);

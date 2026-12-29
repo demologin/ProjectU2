@@ -94,7 +94,7 @@ class FrontServletTest {
     @Test
     void doPostShouldSendRedirectToReturnedPath() throws Exception {
         when(httpResolver.resolve(request)).thenReturn(command);
-        when(command.doPost(request)).thenReturn("home");
+        when(command.doPost(request)).thenReturn("redirect:home");
 
         frontServlet.doPost(request, response);
 

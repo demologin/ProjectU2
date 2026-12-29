@@ -55,13 +55,12 @@ class CreateQuestTest {
         Quest quest = new Quest();
         quest.setId(10L);
 
-        when(request.getSession()).thenReturn(session);
         when(request.getParameter("new-quest-text")).thenReturn(questText);
         when(createQuestService.createQuest(questText)).thenReturn(quest);
 
         String result = createQuest.doPost(request);
 
-        assertEquals(Go.HOME, result);
+        assertEquals("redirect:" + Go.HOME, result);
         verify(questService).create(quest);
 
         Path savedFile = Paths.get(ImageService.class.getResource("/").toURI())
@@ -82,7 +81,7 @@ class CreateQuestTest {
 
         String result = createQuest.doPost(request);
 
-        assertEquals("create-quest", result);
+        assertEquals("redirect:" + createQuest.getView(), result);
         verify(session).setAttribute("savedQuestText", invalidText);
         verify(session).setAttribute(anyString(), eq("Ошибка парсинга"));
         verify(questService, never()).create(any());

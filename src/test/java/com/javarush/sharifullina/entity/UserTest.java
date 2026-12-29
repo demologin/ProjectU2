@@ -33,11 +33,25 @@ class UserTest {
     @Test
     void addWinScoreAndAddLossScoreShouldChangeScoreByOne() {
         User user = User.builder().score(10).build();
+        Quest quest = new Quest();
 
-        user.addWinScore();
+        user.finishRound(quest, true);
         assertEquals(11, user.getScore());
 
-        user.addLossScore();
+        user.finishRound(quest, false);
         assertEquals(10, user.getScore());
+    }
+    @Test
+    void finishRoundShouldUpdateStatsScoreAndRemoveGame() {
+        Quest quest = new Quest();
+        Game game = new Game(quest);
+        User user = User.builder().score(10).build();
+        user.getGameMap().put(quest, game);
+
+        user.finishRound(quest, true);
+
+        assertEquals(11, user.getScore());
+        assertEquals(1, user.getStats().get(quest).wins());
+        assertFalse(user.getGameMap().containsKey(quest));
     }
 }

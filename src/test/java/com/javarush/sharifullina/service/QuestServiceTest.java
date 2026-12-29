@@ -64,17 +64,18 @@ class QuestServiceTest {
         Quest expectedQuest = new Quest();
         when(questRepository.get(1L)).thenReturn(Optional.of(expectedQuest));
 
-        Quest actualQuest = questService.get(1L);
+        Optional<Quest> actualQuest = questService.get(1L);
 
-        assertEquals(expectedQuest, actualQuest);
+        assertTrue(actualQuest.isPresent());
+        assertEquals(expectedQuest, actualQuest.get());
     }
 
     @Test
-    void getShouldReturnNullWhenNotFound() {
+    void getShouldReturnEmptyOptionalWhenNotFound() {
         when(questRepository.get(999L)).thenReturn(Optional.empty());
 
-        Quest actualQuest = questService.get(999L);
+        Optional<Quest> actualQuest = questService.get(999L);
 
-        assertNull(actualQuest);
+        assertTrue(actualQuest.isEmpty());
     }
 }

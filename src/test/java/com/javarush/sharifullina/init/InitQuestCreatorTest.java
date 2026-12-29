@@ -2,9 +2,8 @@ package com.javarush.sharifullina.init;
 
 import com.javarush.sharifullina.entity.Quest;
 import com.javarush.sharifullina.service.CreateQuestService;
-import com.javarush.sharifullina.service.ImageService;
 import com.javarush.sharifullina.service.QuestService;
-import lombok.SneakyThrows;
+import com.javarush.sharifullina.utils.PathHelper;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -15,7 +14,6 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.Paths;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.*;
@@ -37,12 +35,9 @@ class InitQuestCreatorTest {
     private Path ignoredFile;
 
     @BeforeEach
-    @SneakyThrows
     void setUp() {
-        textfilesDir = Paths.get(ImageService.class.getResource("/").toURI())
-                .getParent()
-                .resolve("textfiles");
-        validQuestFile = textfilesDir.resolve("quest-15.txt");
+        textfilesDir = PathHelper.getTextFilesPath();
+        validQuestFile = textfilesDir.resolve("quest-19.txt");
         ignoredFile = textfilesDir.resolve("readme.txt");
     }
 
@@ -56,9 +51,7 @@ class InitQuestCreatorTest {
     void createQuestsShouldDoNothingWhenDirectoryIsEmptyOrMissing() throws Exception {
         Files.deleteIfExists(validQuestFile);
         Files.deleteIfExists(ignoredFile);
-
         initQuestCreator.createQuests();
-
         verifyNoInteractions(createQuestService);
         verifyNoInteractions(questService);
     }
@@ -74,8 +67,7 @@ class InitQuestCreatorTest {
         when(createQuestService.createQuest(questContent)).thenReturn(parsedQuest);
 
         initQuestCreator.createQuests();
-
-        assertEquals(15L, parsedQuest.getId());
+        assertEquals(19L, parsedQuest.getId());
         verify(createQuestService, times(1)).createQuest(questContent);
         verify(questService, times(1)).update(parsedQuest);
     }

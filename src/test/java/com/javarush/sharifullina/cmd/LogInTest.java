@@ -47,7 +47,7 @@ class LogInTest {
 
         String view = logIn.doPost(request);
 
-        assertEquals(Go.HOME, view);
+        assertEquals("redirect:" + Go.HOME, view);
         verify(session).setAttribute(Constant.USER_ID, 7L);
         verify(session).setAttribute(Constant.ROLE, Role.USER);
     }
@@ -61,7 +61,7 @@ class LogInTest {
 
         String view = logIn.doPost(request);
 
-        assertEquals("log-in", view);
+        assertEquals("redirect:log-in", view);
         verify(session).setAttribute(anyString(), eq("Неправильный логин или пароль"));
         verify(session, never()).setAttribute(eq(Constant.USER_ID), any());
     }

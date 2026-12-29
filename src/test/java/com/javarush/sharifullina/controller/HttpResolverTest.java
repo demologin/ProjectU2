@@ -4,7 +4,6 @@ import com.javarush.sharifullina.cmd.Command;
 import com.javarush.sharifullina.cmd.Home;
 import com.javarush.sharifullina.cmd.PrivateProfileEdit;
 import com.javarush.sharifullina.config.Winter;
-import com.javarush.sharifullina.exception.AppException;
 import jakarta.servlet.http.HttpServletRequest;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -52,9 +51,16 @@ class HttpResolverTest {
     }
 
     @Test
-    void resolveShouldThrowAppExceptionWhenCommandClassNotFound() {
+    void resolveShouldReturnHomeCommandWhenCommandClassNotFound() {
         when(request.getRequestURI()).thenReturn("/non-existent-command");
+        Home homeCommand = mock(Home.class);
 
-        assertThrows(AppException.class, () -> resolver.resolve(request));
+        try (MockedStatic<Winter> winterMock = mockStatic(Winter.class)) {
+            winterMock.when(() -> Winter.getBean(Home.class)).thenReturn(homeCommand);
+
+            Command result = resolver.resolve(request);
+
+            assertSame(homeCommand, result);
+        }
     }
 }

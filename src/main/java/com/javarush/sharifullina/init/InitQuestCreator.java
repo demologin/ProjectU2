@@ -3,24 +3,26 @@ package com.javarush.sharifullina.init;
 import com.javarush.sharifullina.entity.Quest;
 import com.javarush.sharifullina.exception.AppException;
 import com.javarush.sharifullina.service.CreateQuestService;
-import com.javarush.sharifullina.service.ImageService;
 import com.javarush.sharifullina.service.QuestService;
+import com.javarush.sharifullina.utils.PathHelper;
 import lombok.extern.slf4j.Slf4j;
 
 import java.io.IOException;
-import java.net.URISyntaxException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.util.Collections;
 import java.util.List;
-import java.util.stream.Collectors;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
 @Slf4j
 public class InitQuestCreator {
     private final  CreateQuestService service;
     private final QuestService questService;
+
+    private static final Pattern QUEST_FILE_PATTERN = Pattern.compile("^quest-(\\d+)\\.txt$");
+
 
     public InitQuestCreator(CreateQuestService service, QuestService questService) {
         this.service = service;
@@ -39,10 +41,9 @@ public class InitQuestCreator {
                 Quest quest = service.createQuest(questText);
 
                 String fileName = path.getFileName().toString();
-                String idStr = fileName.replaceAll("[^0-8]", "");
-
-                if (!idStr.isEmpty()) {
-                    Long fileId = Long.parseLong(idStr);
+                Matcher matcher = QUEST_FILE_PATTERN.matcher(fileName);
+                if (matcher.matches()) {
+                    Long fileId = Long.parseLong(matcher.group(1));
                     quest.setId(fileId);
                 }
                 questService.update(quest);
@@ -56,11 +57,9 @@ public class InitQuestCreator {
 
     private List<Path> findFiles() {
         try {
-            Path textfiles = Paths.get(ImageService.class.getResource("/").toURI())
-                    .getParent()
-                    .resolve("textfiles");
+            Path textfiles = PathHelper.getTextFilesPath();
 
-            if (!Files.exists(textfiles) || !Files.isDirectory(textfiles)) {
+            if (!Files.isDirectory(textfiles)) {
                 return Collections.emptyList();
             }
 
@@ -70,14 +69,17 @@ public class InitQuestCreator {
                 return stream
                         .filter(Files::isRegularFile)
                         .filter(p -> p.getFileName().toString().matches(regex))
-                        .collect(Collectors.toList());
+                        .toList();
             }
-
-        } catch (URISyntaxException | IOException | NullPointerException e) {
-            log.error("Ошибка при нахождении файлов квестов",e);
-                        return Collections.emptyList();
+        } catch (AppException e) {
+            log.error("Ошибка при получении пути к файлам квестов", e);
+            throw e;
+        } catch (IOException e) {
+            log.error("Ошибка при нахождении файлов квестов", e);
+            throw new AppException("Ошибка при нахождении файлов квестов", e);
         }
     }
+
 }
 
 

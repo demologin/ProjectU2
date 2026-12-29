@@ -3,19 +3,16 @@ package com.javarush.sharifullina.cmd;
 import com.javarush.sharifullina.entity.Quest;
 import com.javarush.sharifullina.exception.CreateGameException;
 import com.javarush.sharifullina.service.CreateQuestService;
-import com.javarush.sharifullina.service.ImageService;
 import com.javarush.sharifullina.service.QuestService;
 import com.javarush.sharifullina.utils.Go;
 import com.javarush.sharifullina.utils.HelperRequest;
+import com.javarush.sharifullina.utils.PathHelper;
 import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpSession;
-import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
 
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.Paths;
 
 @Slf4j
 public class CreateQuest implements Command {
@@ -28,36 +25,29 @@ public class CreateQuest implements Command {
     }
     @Override
     public String doPost(HttpServletRequest request) {
-        HttpSession session = request.getSession();
-
         String questText = request.getParameter("new-quest-text");
         try {
             Quest quest = createQuestService.createQuest(questText);
             questService.create(quest);
-            Long id = quest.getId();
-            writeTextInFile(questText, id);
+            writeTextInFile(questText, quest.getId());
+            return "redirect:" + Go.HOME;
         } catch (CreateGameException e) {
-            HelperRequest.setError(request, e.getMessage());
-            log.error(e.getMessage());
-            session.setAttribute("savedQuestText", questText);
-            return getView();
+            return handleCreationError(request, questText, e.getMessage(), e);
         } catch (IOException e) {
-            HelperRequest.setError(request, "Что-то пошло не так, не смогли сохранить текст квеста");
-            log.error(e.getMessage());
-            session.setAttribute("savedQuestText", questText);
-            return getView();
+            return handleCreationError(request, questText, "Что-то пошло не так, не смогли сохранить текст квеста", e);
         }
-        return Go.HOME;
-    }
-    @SneakyThrows
-    private static Path getTextPath() {
-        return Paths.get(ImageService.class.getResource("/").toURI())
-                .getParent()
-                .resolve("textfiles");
     }
 
+    private String handleCreationError(HttpServletRequest request, String questText, String userMessage, Exception e) {
+        HelperRequest.setError(request, userMessage);
+        log.error(userMessage, e);
+        request.getSession().setAttribute("savedQuestText", questText);
+        return "redirect:" + getView();
+    }
+
+
     private void writeTextInFile(String questText, Long id) throws IOException {
-        Path targetDir = getTextPath();
+        Path targetDir = PathHelper.getTextFilesPath();
         if (Files.notExists(targetDir)) {
             Files.createDirectories(targetDir);
         }

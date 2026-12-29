@@ -4,9 +4,10 @@ import com.javarush.sharifullina.entity.Quest;
 import com.javarush.sharifullina.repository.QuestRepository;
 
 import java.util.Collection;
+import java.util.Optional;
 
 public class QuestService {
-    QuestRepository questRepository;
+    private final QuestRepository questRepository;
 
     public QuestService(QuestRepository questRepository) {
         this.questRepository = questRepository;
@@ -28,7 +29,7 @@ public class QuestService {
         return questRepository.getAll();
     }
 
-    public Quest get(long id) {
-        return questRepository.get(id).orElse(null);
-    }
+    public Optional<Quest> get(long id) {
+        return questRepository.get(id);
+    } // change to optional
 }

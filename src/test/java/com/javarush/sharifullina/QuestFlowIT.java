@@ -93,7 +93,7 @@ class QuestFlowIT {
         Command signUpCmd = httpResolver.resolve(request);
         String signUpResult = signUpCmd.doPost(request);
 
-        assertEquals(Go.PRIVATE_PROFILE_EDIT, signUpResult);
+        assertEquals("redirect:" + Go.PRIVATE_PROFILE_EDIT, signUpResult);
         Long createdUserId = (Long) sessionStorage.get("userId");
         assertNotNull(createdUserId);
 
@@ -111,7 +111,7 @@ class QuestFlowIT {
         when(request.getParameter("nextQuestionId")).thenReturn("2");
         String playPostResult = playCmd.doPost(request);
 
-        assertEquals(Go.PLAY, playPostResult);
+        assertEquals("redirect:" + Go.PLAY, playPostResult);
         verify(request).setAttribute("statement", Statement.PLAY);
 
         // 5. Проверяем, что статистика и рейтинг пользователя реально обновились в UserRepository

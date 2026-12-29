@@ -25,48 +25,54 @@ public class Play implements Command {
         HttpSession session = request.getSession();
         Long userId = (Long) session.getAttribute("userId");
         Game game = (Game) session.getAttribute("game");
-        Long questId;
-        try{
-            questId = getValidQuestId(request, session);
-        }catch (Exception e){
+
+        try {
+            Long questId = getValidQuestId(request, session);
+            if (questId == null && game == null) {
+                return redirectHomeWithError(request, "Выберите квест", "Квест не выбран");
+            }
+            if (questId != null) {
+                Quest quest = findQuestOrThrow(questId);
+                game = resolveGameForUserOrGuest(quest, userId, session);
+            }
+        } catch (AppException e) {
             HelperRequest.setError(request, e.getMessage());
             log.info(e.getMessage());
             return "redirect:" + Go.HOME;
         }
-        if (questId == null && game == null) {
-            HelperRequest.setError(request, "Выберите квест");
-            log.info("Квест не выбран");
-            return "redirect:" + Go.HOME;
-        }
-        if (questId != null) {
-            Quest quest = questService.get(questId);
-            if (quest == null) {
-                HelperRequest.setError(request, "Квеста с id = " + questId + " не существует");
-                log.info("Квеста с id = {} не существует", questId);
-                return "redirect:" + Go.HOME;
-            }
-            if (userId != null) {
-                User enteredUser = userService.getUser(userId);
-                if (enteredUser == null) {
-                    HelperRequest.setError(request, "Игрока с id = " + userId + " не существует");
-                    log.info("Игрока с id = {} не существует", userId);
-                    return "redirect:" + Go.HOME;
-                }
-                game = enteredUser.getGameMap().get(quest);
-                if (game == null) {
-                    game = new Game(quest);
-                    enteredUser.getGameMap().put(quest, game);
-                }
-            } else {
-                game = new Game(quest);
-            }
-        }
-        session.setAttribute("game", game);
-        Question currentQuestion = game.getCurrentQuestion();
-        request.setAttribute("question", currentQuestion);
-        Statement statement = game.getStatement();
-        request.setAttribute("statement", statement);
+
+        updateViewAttributes(request, session, game);
         return Go.PLAY;
+    }
+
+    private Quest findQuestOrThrow(Long questId) {
+        return questService.get(questId)
+                .orElseThrow(() -> new AppException("Квеста с id = " + questId + " не существует"));
+    }
+
+    private Game resolveGameForUserOrGuest(Quest quest, Long userId, HttpSession session) {
+        if (userId == null) {
+            return new Game(quest);
+        }
+        User enteredUser = userService.getUser(userId);
+        if (enteredUser == null) {
+            session.invalidate();
+            throw new AppException("Игрока с id = " + userId + " не существует");
+        }
+        return enteredUser.getGameMap()
+                .computeIfAbsent(quest, Game::new);
+    }
+
+    private void updateViewAttributes(HttpServletRequest request, HttpSession session, Game game) {
+        session.setAttribute("game", game);
+        request.setAttribute("question", game.getCurrentQuestion());
+        request.setAttribute("statement", game.getStatement());
+    }
+
+    private String redirectHomeWithError(HttpServletRequest request, String userMessage, String logMessage) {
+        HelperRequest.setError(request, userMessage);
+        log.info(logMessage);
+        return "redirect:" + Go.HOME;
     }
 
     @Override
@@ -77,7 +83,7 @@ public class Play implements Command {
         if (game == null) {
             HelperRequest.setError(request, "Нет сохраненной игры");
             log.info("Нет сохраненной игры");
-            return Go.HOME;
+            return "redirect:" + Go.HOME;
         }
         Quest quest = game.getQuest();
         Statement statement = game.getStatement();
@@ -92,31 +98,29 @@ public class Play implements Command {
                 } catch (NumberFormatException e) {
                     HelperRequest.setError(request, "Что-то пошло не так");
                     log.error(e.getMessage());
-                    return Go.HOME;
+                    return "redirect:" +  Go.HOME;
                 }
             }
             game.updateStatement();
             if (userId != null) {
                 User enteredUser = userService.getUser(userId);
-                enteredUser.getGameMap().put(quest, game);
-                statement = game.getStatement();
-                WinLossCounter currentCounter = enteredUser.getStats()
-                        .computeIfAbsent(quest, k -> new WinLossCounter(0, 0));
-                if (statement == Statement.WIN) {
-                    enteredUser.getStats().put(quest, currentCounter.addWin());
-                    enteredUser.addWinScore();
-                    enteredUser.getGameMap().remove(quest);
+                if (enteredUser == null) {
+                    request.getSession().invalidate();
+                    HelperRequest.setError(request, "Игрока с id = " + userId + " не существует");
+                    log.warn("Игрока с id = {} не существует (удалён во время игры)", userId);
+                    return "redirect:" + Go.HOME;
                 }
-                if (statement == Statement.LOOSE) {
-                    enteredUser.getStats().put(quest, currentCounter.addLoss());
-                    enteredUser.addLossScore();
-                    enteredUser.getGameMap().remove(quest);
+                statement = game.getStatement();
+                if (statement == Statement.WIN || statement == Statement.LOOSE) {
+                    enteredUser.finishRound(quest, statement == Statement.WIN);
+                } else {
+                    enteredUser.getGameMap().put(quest, game);
                 }
             }
         } else {
             session.setAttribute("questId", quest.getId());
         }
-        return Go.PLAY;
+        return "redirect:" + Go.PLAY;
     }
 
     private Long getValidQuestId(HttpServletRequest request, HttpSession session) {

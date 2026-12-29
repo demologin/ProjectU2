@@ -12,7 +12,6 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
-import java.lang.reflect.Field;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -35,12 +34,8 @@ class ImageServiceTest {
     private ImageService imageService;
 
     @BeforeEach
-    void setUp() throws Exception {
-        imageService = new ImageService();
-        // Подменяем PATH на временную папку @TempDir, чтобы тесты не создавали файлы в проекте
-        Field pathField = ImageService.class.getDeclaredField("PATH");
-        pathField.setAccessible(true);
-        pathField.set(imageService, tempDir);
+    void setUp() {
+        imageService = new ImageService(tempDir);
     }
 
     @Test
@@ -61,7 +56,6 @@ class ImageServiceTest {
 
     @Test
     void uploadImageShouldSaveFileAndDeleteOldExtensions() throws Exception {
-        // Создаём старый файл с другим расширением
         Path oldFile = tempDir.resolve("quest_5.png");
         Files.createFile(oldFile);
 

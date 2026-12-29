@@ -13,6 +13,8 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.util.Optional;
+
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
@@ -69,7 +71,7 @@ class PlayTest {
     @Test
     void doGetShouldRedirectHomeWhenQuestNotFound() {
         when(request.getParameter("questId")).thenReturn("42");
-        when(questService.get(42L)).thenReturn(null);
+        when(questService.get(42L)).thenReturn(Optional.empty());
 
         String view = play.doGet(request);
 
@@ -82,7 +84,7 @@ class PlayTest {
         Quest quest = createSampleQuest();
         when(session.getAttribute("userId")).thenReturn(99L);
         when(request.getParameter("questId")).thenReturn("1");
-        when(questService.get(1L)).thenReturn(quest);
+        when(questService.get(1L)).thenReturn(Optional.of(quest));
         when(userService.getUser(99L)).thenReturn(null);
 
         String view = play.doGet(request);
@@ -96,7 +98,7 @@ class PlayTest {
         Quest quest = createSampleQuest();
         when(session.getAttribute("userId")).thenReturn(null);
         when(request.getParameter("questId")).thenReturn("1");
-        when(questService.get(1L)).thenReturn(quest);
+        when(questService.get(1L)).thenReturn(Optional.of(quest));
 
         String view = play.doGet(request);
 
@@ -115,7 +117,7 @@ class PlayTest {
 
         when(session.getAttribute("userId")).thenReturn(5L);
         when(request.getParameter("questId")).thenReturn("1");
-        when(questService.get(1L)).thenReturn(quest);
+        when(questService.get(1L)).thenReturn(Optional.of(quest));
         when(userService.getUser(5L)).thenReturn(user);
 
         String view = play.doGet(request);
@@ -133,7 +135,7 @@ class PlayTest {
 
         String view = play.doPost(request);
 
-        assertEquals(Go.HOME, view);
+        assertEquals("redirect:" + Go.HOME, view);
         verify(session).setAttribute(anyString(), eq("Нет сохраненной игры"));
     }
 
@@ -146,7 +148,7 @@ class PlayTest {
 
         String view = play.doPost(request);
 
-        assertEquals(Go.HOME, view);
+        assertEquals("redirect:" + Go.HOME, view);
         verify(session).setAttribute(anyString(), eq("Что-то пошло не так"));
     }
 
@@ -160,7 +162,7 @@ class PlayTest {
 
         String view = play.doPost(request);
 
-        assertEquals(Go.PLAY, view);
+        assertEquals("redirect:" + Go.PLAY, view);
         assertEquals(2L, game.getCurrentQuestionId());
         assertEquals(Statement.WIN, game.getStatement());
         verify(session).removeAttribute("questId");
@@ -184,7 +186,7 @@ class PlayTest {
 
         String view = play.doPost(request);
 
-        assertEquals(Go.PLAY, view);
+        assertEquals("redirect:" + Go.PLAY, view);
         assertFalse(user.getGameMap().containsKey(quest));
         assertEquals(1, user.getStats().get(quest).wins());
         assertEquals(0, user.getStats().get(quest).losses());
@@ -206,7 +208,7 @@ class PlayTest {
 
         String view = play.doPost(request);
 
-        assertEquals(Go.PLAY, view);
+        assertEquals("redirect:" + Go.PLAY, view);
         assertFalse(user.getGameMap().containsKey(quest));
         assertEquals(0, user.getStats().get(quest).wins());
         assertEquals(1, user.getStats().get(quest).losses());

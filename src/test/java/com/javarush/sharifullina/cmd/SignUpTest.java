@@ -1,7 +1,6 @@
 package com.javarush.sharifullina.cmd;
 
 import com.javarush.sharifullina.entity.Role;
-import com.javarush.sharifullina.entity.User;
 import com.javarush.sharifullina.service.UserService;
 import com.javarush.sharifullina.utils.Constant;
 import com.javarush.sharifullina.utils.Go;
@@ -46,7 +45,7 @@ class SignUpTest {
 
         String view = signUp.doPost(request);
 
-        assertEquals(Go.SIGN_UP, view);
+        assertEquals("redirect:" + Go.SIGN_UP, view);
         verify(session).setAttribute(anyString(), eq("Заполните поля"));
         verify(userService, never()).createUser(any());
     }
@@ -56,11 +55,11 @@ class SignUpTest {
         when(request.getParameter(Constant.LOGIN)).thenReturn("existingUser");
         when(request.getParameter(Constant.PASSWORD_FIRST)).thenReturn("1234");
         when(request.getParameter(Constant.PASSWORD_SECOND)).thenReturn("1234");
-        when(userService.isRepeatLogin("existingUser")).thenReturn(true);
+        when(userService.existsByLogin("existingUser")).thenReturn(true);
 
         String view = signUp.doPost(request);
 
-        assertEquals(Go.SIGN_UP, view);
+        assertEquals("redirect:" + Go.SIGN_UP, view);
         verify(session).setAttribute(anyString(), eq("Логин уже существует"));
         verify(userService, never()).createUser(any());
     }
@@ -70,11 +69,11 @@ class SignUpTest {
         when(request.getParameter(Constant.LOGIN)).thenReturn("newUser");
         when(request.getParameter(Constant.PASSWORD_FIRST)).thenReturn("1234");
         when(request.getParameter(Constant.PASSWORD_SECOND)).thenReturn("5678");
-        when(userService.isRepeatLogin("newUser")).thenReturn(false);
+        when(userService.existsByLogin("newUser")).thenReturn(false);
 
         String view = signUp.doPost(request);
 
-        assertEquals(Go.SIGN_UP, view);
+        assertEquals("redirect:" + Go.SIGN_UP, view);
         verify(session).setAttribute(anyString(), eq("Введены разные пароли"));
         verify(userService, never()).createUser(any());
     }
@@ -84,12 +83,12 @@ class SignUpTest {
         when(request.getParameter(Constant.LOGIN)).thenReturn("newUser");
         when(request.getParameter(Constant.PASSWORD_FIRST)).thenReturn("secret");
         when(request.getParameter(Constant.PASSWORD_SECOND)).thenReturn("secret");
-        when(userService.isRepeatLogin("newUser")).thenReturn(false);
-        when(userService.createUser(any(User.class))).thenReturn(15L);
+        when(userService.existsByLogin("newUser")).thenReturn(false);
+        when(userService.createUser("newUser", "secret")).thenReturn(15L);
 
         String view = signUp.doPost(request);
 
-        assertEquals(Go.PRIVATE_PROFILE_EDIT, view);
+        assertEquals("redirect:" + Go.PRIVATE_PROFILE_EDIT, view);
         verify(session).setAttribute("userId", 15L);
         verify(session).setAttribute("role", Role.USER);
     }

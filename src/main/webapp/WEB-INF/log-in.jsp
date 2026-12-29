@@ -15,7 +15,7 @@
         <div class="row" id="password-row" style="padding-top: 10px;">
             <div class="col" style="height: 40px;width: 300px;"><input
                     class="text-center form-control d-flex flex-column align-items-center align-content-center"
-                    type="text" id="password" style="height: 40px;width: 300px;padding: 0;" placeholder="password"
+                    type="password" id="password" style="height: 40px;width: 300px;padding: 0;" placeholder="password"
                     name="password"></div>
         </div>
         <div class="row" id="button-row" style="padding-top: 10px;">

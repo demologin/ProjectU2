@@ -58,6 +58,10 @@ public class PrivateProfileEdit implements Command {
             Long id = getId(request);
             User user = userService.getUser(id);
 
+            if (user == null) {
+                throw new AppException("Пользователь не найден");
+            }
+
             user.setRole(role);
             user.setBirthday(birthday);
             user.setName(getParameter(request, "name"));
@@ -70,10 +74,9 @@ public class PrivateProfileEdit implements Command {
             request.getSession().setAttribute("role", user.getRole());
         }catch (AppException e){
             HelperRequest.setError(request, e.getMessage());
-            log.error(e.getMessage());
-            return getView();
+            log.error(e.getMessage(),e);
         }
-        return getView();
+        return "redirect:" + getView();
     }
 
     private Long getId(HttpServletRequest request) {

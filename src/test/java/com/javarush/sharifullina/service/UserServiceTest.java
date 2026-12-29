@@ -4,6 +4,7 @@ import com.javarush.sharifullina.entity.User;
 import com.javarush.sharifullina.repository.UserRepository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mindrot.jbcrypt.BCrypt;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -71,10 +72,12 @@ class UserServiceTest {
 
     @Test
     void getUserByLoginAndPasswordShouldReturnUserWhenMatched() {
-        User expectedUser = User.builder().login("admin").password("1234").build();
+        String rawPassword = "secret";
+        String hashedPassword = BCrypt.hashpw(rawPassword, BCrypt.gensalt());
+        User expectedUser = User.builder().login("admin").password(hashedPassword).build();
         when(userRepository.find(any(User.class))).thenReturn(Stream.of(expectedUser));
 
-        User actualUser = userService.getUser("admin", "1234");
+        User actualUser = userService.getUser("admin", rawPassword);
 
         assertEquals(expectedUser, actualUser);
     }
@@ -91,14 +94,14 @@ class UserServiceTest {
         User existingUser = User.builder().login("ivan").build();
         when(userRepository.find(any(User.class))).thenReturn(Stream.of(existingUser));
 
-        assertTrue(userService.isRepeatLogin("ivan"));
+        assertTrue(userService.existsByLogin("ivan"));
     }
 
     @Test
     void isRepeatLoginShouldReturnFalseWhenLoginIsFree() {
         when(userRepository.find(any(User.class))).thenReturn(Stream.empty());
 
-        assertFalse(userService.isRepeatLogin("newUser"));
+        assertFalse(userService.existsByLogin("newUser"));
     }
 
     @Test

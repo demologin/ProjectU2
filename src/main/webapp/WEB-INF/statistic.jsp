@@ -7,14 +7,13 @@
         <div class="container">
             <div class="row">
                 <div class="col col-lg-12 text-center d-block" style="color: var(--bs-primary);font-family: 'Kaushan Script', serif;">
-                    <h1 class="section-heading" style="font-family: Montserrat, sans-serif;">Статистика</h1><
+                    <h1 class="section-heading" style="font-family: Montserrat, sans-serif;">Статистика</h1>
                 </div>
             </div>
             <c:if test="${not empty topUsers}">
-<%--                <ul>--%>
                 <c:forEach var="user" items="${topUsers}" varStatus="status">
-                    <div class="row text-center align-items-center mb-3"> <!-- Заменили mb-7 на mb-3 и добавили вертикальное выравнивание -->
-                        <div class="col text-end"> <!-- Выравнивание текста вправо для первой колонки -->
+                    <div class="row text-center align-items-center mb-3">
+                        <div class="col text-end">
                             <span>${status.count}</span>
                         </div>
                         <div class="col">
@@ -22,13 +21,11 @@
                                     ${fn:escapeXml(user.login)}
                             </a>
                         </div>
-                        <div class="col text-start"> <!-- Выравнивание текста влево для третьей колонки -->
+                        <div class="col text-start">
                             <span>${user.score}</span>
                         </div>
                     </div>
                 </c:forEach>
-
-                <%--                </ul>--%>
             </c:if>
 
             <c:if test="${empty topUsers}">

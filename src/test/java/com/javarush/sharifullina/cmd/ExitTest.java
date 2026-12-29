@@ -1,5 +1,6 @@
 package com.javarush.sharifullina.cmd;
 
+import com.javarush.sharifullina.utils.Go;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 import org.junit.jupiter.api.Test;
@@ -29,7 +30,7 @@ class ExitTest {
 
         String result = exit.doPost(request);
 
-        assertEquals("home", result);
+        assertEquals("redirect:" + Go.HOME, result);
         verify(session).removeAttribute("userId");
     }
 }
