@@ -29,6 +29,7 @@ public class ApplicationProperties extends Properties {
             testProperties.load(inputStream);
         }
         scanExternalProperties();
+        System.out.println(this);
         try {
             String driver = this.getProperty(HIBERNATE_CONNECTION_DRIVER_CLASS);
             Class.forName(driver);
